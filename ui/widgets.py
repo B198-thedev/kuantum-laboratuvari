@@ -33,6 +33,9 @@ from PySide6.QtWidgets import (
 )
 
 
+from core.i18n import LANG_EN, LANG_TR, tr
+
+
 THEME_LIQUID = "liquid_glass"
 THEME_AERO = "frutiger_aero"
 
@@ -851,6 +854,7 @@ class ExperimentGuidePanel(QWidget):
         self._inner_html = guide_html
         self._last_live_html = ""
         self._mode = THEME_LIQUID
+        self._lang = LANG_TR
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -916,6 +920,38 @@ class ExperimentGuidePanel(QWidget):
         if self._tasks:
             self.select_task(0)
 
+    def set_language(
+        self,
+        lang: str,
+        title: str | None = None,
+        guide_html: str | None = None,
+        tasks: list[ExperimentTask] | None = None,
+    ) -> None:
+        """Switch static UI labels and optionally guide/task content between EN and TR."""
+        self._lang = lang
+        if title is not None:
+            self.header.setText(title)
+        if guide_html is not None:
+            self._inner_html = guide_html
+            self.guide_browser.setHtml(self._wrap_html(self._inner_html, self._mode))
+        if self.task_frame is not None:
+            self.t_header.setText(
+                tr(lang, "Try It! (Step-by-Step Tasks)", "Şunu Yap! (Adım Adım Deney Görevleri)")
+            )
+            self.btn_apply_task.setText(
+                tr(lang, "Apply Task Settings", "Bu Görevin Ayarını Uygula")
+            )
+        if tasks is not None:
+            self._tasks = tasks
+            for i, b in enumerate(self._task_buttons):
+                if i < len(tasks):
+                    b.setText(tasks[i].short_label)
+        self.live_title.setText(
+            tr(lang, "What Are You Seeing? (Live Note)", "Şu An Ne İzliyorsun? (Canlı Yorum)")
+        )
+        if self._tasks:
+            self.select_task(self._active_task_idx)
+
     def apply_theme_mode(self, mode: str) -> None:
         self._mode = mode
         if mode == THEME_AERO:
@@ -980,10 +1016,12 @@ class ExperimentGuidePanel(QWidget):
             t_col, do_col, see_col = "#15803d", "#0284c7", "#047857"
         else:
             t_col, do_col, see_col = "#e9d5ff", "#7dd3fc", "#6ee7b7"
+        do_lbl = tr(self._lang, "Do This:", "Şunu Yap:")
+        see_lbl = tr(self._lang, "Look For:", "Neyi Gör:")
         self.task_body.setText(
             f"<b style='color:{t_col};'>{task.title}</b><br>"
-            f"<b style='color:{do_col};'>Şunu Yap:</b> {task.do_this}<br>"
-            f"<b style='color:{see_col};'>Neyi Gör:</b> {task.see_this}"
+            f"<b style='color:{do_col};'>{do_lbl}</b> {task.do_this}<br>"
+            f"<b style='color:{see_col};'>{see_lbl}</b> {task.see_this}"
         )
         self.btn_apply_task.setVisible(task.apply_fn is not None)
 

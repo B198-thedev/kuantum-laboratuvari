@@ -1,117 +1,115 @@
-# Kuantum Laboratuvarı v2.1
+# Quantum Lab v2.2 (Kuantum Laboratuvarı)
+
+**🇺🇸 English** | **[🇹🇷 Türkçe README](README.tr.md)**
 
 ![Python](https://img.shields.io/badge/Python-3.12-38bdf8?style=flat-square&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/UI-PySide6%20%2B%20PyQtGraph-0ea5e9?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)
+![Languages](https://img.shields.io/badge/Language-EN%20%7C%20TR-f59e0b?style=flat-square)
 ![Themes](https://img.shields.io/badge/Themes-Liquid%20Glass%20%7C%20Frutiger%20Aero-a855f7?style=flat-square)
 
-**İlkokul seviyesinde günlük örneklerle, canlı animasyonlarla ve gerçek matematiksel simülasyonla kuantum fiziğini keşfet!**
+**Explore quantum physics through kid-friendly everyday analogies, smooth glass animations, and exact statevector / density-matrix simulations.**
 
-Kuantum Laboratuvarı; `NumPy` statevector ve yoğunluk matrisi motoru üzerine kurulu, **5 etkileşimli deney masası** ve **39 kavramlık örnekli Kuantum Sözlüğü** içeren açık kaynaklı bir masaüstü uygulamasıdır. Sol alttaki tek tık düğmesiyle **Liquid Glass** ve **Frutiger Aero** temaları arasında anında geçiş yapabilirsiniz.
-
-> **English Summary:** *Kuantum Laboratuvarı* is an open-source, interactive desktop quantum physics simulator built with Python (`PySide6`, `NumPy`, `PyQtGraph`). It features 5 hands-on experiment tables (Mach–Zehnder & Bomb Tester, Bell/CHSH Entanglement, Quantum Teleportation & Delayed-Choice Eraser, 1D/2D Quantum Walk, and a live CPU vs. RTX 3060 scaling benchmark), a 39-term searchable beginner glossary with everyday analogies, smooth animated transitions, and live-switchable **Liquid Glass** & **Frutiger Aero** themes. *(The UI and guides are currently in Turkish.)*
+Quantum Lab is an open-source, offline desktop simulator built with Python (`PySide6`, `NumPy`, `PyQtGraph`). It includes **5 interactive experiment tables**, **18 guided hands-on tasks**, a **39-concept beginner glossary**, live **EN / TR language switching**, and live-switchable **Liquid Glass** & **Frutiger Aero** themes.
 
 ---
 
-## Ekran Görüntüleri
+## Screenshots
 
 ### Liquid Glass vs. Frutiger Aero
-| Liquid Glass (Karanlık Buzlu Cam) | Frutiger Aero (Parlak Su & Gökyüzü) |
+| Liquid Glass (Dark Frosted Aurora) | Frutiger Aero (Glossy Sky & Bubbles) |
 | :---: | :---: |
-| ![Ana Menü Liquid Glass](docs/screenshots/hub-liquid-glass.png) | ![Ana Menü Frutiger Aero](docs/screenshots/hub-frutiger-aero.png) |
+| ![Home Liquid Glass](docs/screenshots/hub-liquid-glass.png) | ![Home Frutiger Aero](docs/screenshots/hub-frutiger-aero.png) |
 
-### Deney Masalarından Kareler
-| Masa 1: Mach–Zehnder & Bomba Testi | Masa 2: Bell / CHSH Dolanıklık (`S = 2.828`) |
+### Experiment Tables
+| Table 1: Mach–Zehnder & Bomb Test | Table 2: Bell / CHSH Entanglement (`S = 2.828`) |
 | :---: | :---: |
-| ![Masa 1 Bomba Testi](docs/screenshots/masa1-bomba-testi.png) | ![Masa 2 Bell CHSH](docs/screenshots/masa2-bell-chsh.png) |
+| ![Table 1 Bomb Test](docs/screenshots/masa1-bomba-testi.png) | ![Table 2 Bell CHSH](docs/screenshots/masa2-bell-chsh.png) |
 
-| Masa 3: Kuantum Işınlama (`F = %100`) | Kuantum Sözlüğü (39 Kavram) |
+| Table 3: Quantum Teleportation (`F = 100%`) | Quantum Glossary (39 Concepts) |
 | :---: | :---: |
-| ![Masa 3 Işınlama](docs/screenshots/masa3-isinlama.png) | ![Kuantum Sözlüğü](docs/screenshots/sozluk.png) |
+| ![Table 3 Teleportation](docs/screenshots/masa3-isinlama.png) | ![Quantum Glossary](docs/screenshots/sozluk.png) |
 
 ---
 
-## Deney Masaları
+## What's Inside?
 
-1. **Masa 1 — Mach–Zehnder İnterferometresi & Bomba Testi**
-   - Tek fotonun kendi kendisiyle girişimi, faz kaydırma (`φ`), ortam gürültüsü (dephasing), ölçüm yapmadan dalgayı gösteren **Tanrı Modu** ve bombaya hiç dokunmadan varlığını kanıtlayan etkileşimsiz ölçüm deneyi.
-2. **Masa 2 — Bell / CHSH Dolanıklık Deneyi**
-   - 2022 Nobel Fizik Ödülü konusu olan test: Klasik yerel gizli değişken sınırının (`S ≤ 2.00`) kuantum dolanıklığıyla (`S = 2√2 ≈ 2.828`) aşılışını canlı açı taraması ve gürültü eşiği (`%29.3`) ile gözlemleyin.
-3. **Masa 3 — Kuantum Işınlama & Gecikmeli Seçim Kuantum Silicisi**
-   - Adım adım 3-kübit ışınlama devresi (`CNOT`, `H`, `m0/m1` klasik bitler, Bob `X/Z` düzeltme, Bloch küreleri, `F = %100` sadakat).
-   - Yol bilgisi silindiğinde `R0` ve `R1` alt kümelerinde girişim desenlerinin geri dönüşü.
-4. **Masa 4 — Kuantum Yürüyüşü & 2D Labirent Dalga Çözülüşü**
-   - 1D klasik rastgele yürüyüş (`σ ∝ √t`) ile kuantum yürüyüşü (`σ ∝ t`) karşılaştırması.
-   - 2D labirentte klasik yürüyüşçü ile kuantum olasılık dalgasının canlı ısı haritası yarışı.
-5. **Masa 5 — CPU vs. RTX 3060 Kübit Ölçek Testi**
-   - Kendi bilgisayarınızda gerçek `NumPy complex128` statevector kapı hızı ölçümü ve `2ⁿ × 16 Byte` üstel bellek duvarı grafiği (RTX 3060 `12 GB VRAM` sınırı ve kendi RAM sınırınızla).
-6. **Kuantum Sözlüğü (39 Kavram)**
-   - Aranabilir, kategori filtreli, her kavramda **`Günlük Hayattan Örnek`** kutusu içeren sade başlangıç rehberi.
-
----
-
-## Özellikler
-
-- **18 Rehberli Deney Görevi (`Şunu Yap! / Neyi Gör`):** Her masada tek tıkla uygulanabilen ve otomatik doğrulanan görevler.
-- **Canlı Tema Değiştirici:** `Liquid Glass` (kayan aurora ışıkları & buzlu cam) ↔ `Frutiger Aero` (yüzen baloncuklar & parlak su/gökyüzü camı).
-- **Akıcı Animasyonlar:** Masalar arası 60 fps yönlü kayma + çapraz solma + cam ışık parlaması geçişleri (`AnimatedStackedWidget`).
-- **Sabit Pencere Boyutu:** `QSizePolicy.Ignored` ile masalar ve sekmeler arasında geçerken pencere boyutu 1 piksel bile oynamaz.
+1. **Table 1 — Mach–Zehnder Interferometer & Elitzur–Vaidman Bomb Tester**
+   - Single-photon self-interference, phase shifting (`φ`), dephasing noise, **God Mode** wave preview, and interaction-free bomb detection.
+2. **Table 2 — Bell / CHSH Entanglement Experiment**
+   - Break the classical local hidden-variable wall (`S ≤ 2.00`) up to the quantum Tsirelson bound (`S = 2√2 ≈ 2.828`) with live angle sweeps and noise threshold (`29.3%`).
+3. **Table 3 — Quantum Teleportation & Delayed-Choice Quantum Eraser**
+   - Step-by-step 3-qubit teleportation circuit (`CNOT`, `H`, classical `m0/m1` bits, Bob `X/Z` corrections, mini Bloch spheres, `100% Fidelity`).
+   - Erase which-path info to watch interference fringes return in `R0` / `R1` coincidence subsets while total `D1` stays flat at `50%`.
+4. **Table 4 — Quantum Walk (1D) & Maze Wave Propagation (2D)**
+   - Compare classical random walk (`σ ∝ √t`) vs. quantum walk (`σ ∝ t`, >3× faster spread) and race them side-by-side inside a 2D maze heatmap.
+5. **Table 5 — CPU vs. RTX 3060 Qubit Scaling Benchmark**
+   - Live `NumPy complex128` gate-timing benchmark on your own CPU plus a log-scale `2ⁿ × 16 Byte` memory wall chart comparing RTX 3060 (`12 GB VRAM`) and your PC's RAM.
+6. **Quantum Glossary (39 Concepts)**
+   - Searchable, category-filtered beginner guide available in both **English** and **Turkish**.
 
 ---
 
-## Kurulum ve Çalıştırma
+## Features
 
-### Seçenek 1 — Windows Tek Tık (Python Kurmadan)
-1. GitHub'daki [**Releases**](../../releases) sayfasından `KuantumLaboratuvari.exe` dosyasını indirin.
-2. Dosyaya çift tıklayarak başlatın.
-   > **Windows SmartScreen Notu:** Uygulama henüz kod imzası taşımadığı için ilk açılışta *"Bilinmeyen yayıncı"* uyarısı çıkabilir. **`Ek bilgi → Yine de çalıştır`** seçeneğiyle açabilirsiniz.
+- **Live `EN / TR` Language Toggle** in the sidebar (zero restart!).
+- **Live `Liquid Glass` ↔ `Frutiger Aero` Theme Toggle** with animated aurora orbs / floating bubbles.
+- **60 fps Table Transitions** (`AnimatedStackedWidget`: slide + crossfade + specular glass sheen).
+- **Zero Window Resize Drift** (`QSizePolicy.Ignored` keeps window size pixel-locked across all tables).
+- **100% Offline & Private** — no telemetry, no API keys, no network calls.
 
-### Seçenek 2 — Kaynak Koddan Çalıştırma (Python 3.10+)
+---
+
+## Getting Started
+
+### Option 1 — Windows Standalone Executable (No Python Required)
+1. Download `KuantumLaboratuvari.exe` from [**Releases**](https://github.com/B198-thedev/kuantum-laboratuvari/releases).
+2. Double-click to launch.
+   > **Windows SmartScreen Note:** Because the `.exe` is unsigned, Windows may show an *"Unknown publisher"* prompt on first launch. Click **`More info → Run anyway`**.
+
+### Option 2 — Run from Source (Python 3.10+)
 ```bash
 git clone https://github.com/B198-thedev/kuantum-laboratuvari.git
 cd kuantum-laboratuvari
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 python main.py
 ```
 
-### Kendi `.exe` Dosyanızı Derlemek
+### Build Your Own `.exe`
 ```powershell
 pip install pyinstaller
 powershell -ExecutionPolicy Bypass -File .\build_exe.ps1
 ```
-Oluşan dosya `dist\KuantumLaboratuvari.exe` konumuna çıkar. Ayrıca GitHub'a `v*` etiketi (`git tag v2.1.0 && git push --tags`) gönderildiğinde `.github/workflows/build-windows.yml` otomatik olarak Windows `.exe` derleyip Release'e ekler.
 
 ---
 
-## Proje Yapısı
+## Project Structure
 
 ```text
 ├── core/
-│   └── quantum_math.py          # Statevector & yoğunluk matrisi simülasyon motoru
+│   ├── i18n.py                  # Lightweight EN / TR helper
+│   └── quantum_math.py          # Statevector & density-matrix simulation engine
 ├── tables/
-│   ├── mach_zehnder.py          # Masa 1: Mach–Zehnder & Bomba Testi
-│   ├── bell_chsh.py             # Masa 2: Bell / CHSH Dolanıklık Deneyi
-│   ├── teleportation_eraser.py  # Masa 3: Kuantum Işınlama & Silici
-│   ├── quantum_walk.py          # Masa 4: 1D/2D Kuantum Yürüyüşü & Labirent
-│   ├── benchmark.py             # Masa 5: CPU vs RTX 3060 Ölçek Testi
-│   └── glossary.py              # 39 Kavramlık Örnekli Kuantum Sözlüğü
+│   ├── mach_zehnder.py          # Table 1: Mach–Zehnder & Bomb Tester
+│   ├── bell_chsh.py             # Table 2: Bell / CHSH Entanglement
+│   ├── teleportation_eraser.py  # Table 3: Teleportation & Quantum Eraser
+│   ├── quantum_walk.py          # Table 4: 1D/2D Quantum Walk & Maze
+│   ├── benchmark.py             # Table 5: CPU vs RTX 3060 Scaling
+│   └── glossary.py              # 39-Concept Bilingual Quantum Glossary
 ├── ui/
-│   └── widgets.py               # Liquid Glass & Frutiger Aero tema + animasyon motoru
-├── docs/screenshots/            # README ekran görüntüleri
+│   └── widgets.py               # Liquid Glass & Frutiger Aero theme + transitions
+├── docs/screenshots/
 ├── .github/workflows/
-│   └── build-windows.yml        # Otomatik Windows .exe derleme & Release
-├── main.py                      # Ana uygulama & Ana Menü
-├── build_exe.ps1                # Yerel PyInstaller derleme betiği
+│   └── build-windows.yml        # Automated Windows .exe build & Release on v* tag
+├── main.py
+├── build_exe.ps1
 ├── requirements.txt
-└── LICENSE                      # MIT Lisansı
+└── LICENSE                      # MIT License
 ```
 
----
+## Contributing & License
 
-## Katkıda Bulunma & Lisans
-
-Yeni deney fikirleri, İngilizce arayüz çevirisi, hata bildirimleri ve pull request'ler her zaman memnuniyetle karşılanır!
-
-Bu proje **MIT Lisansı** altında paylaşılmaktadır. Detaylar için [LICENSE](LICENSE) dosyasına bakın.
+Pull requests, bug reports, and new experiment ideas are very welcome!
+Licensed under the **MIT License** — see [LICENSE](LICENSE).

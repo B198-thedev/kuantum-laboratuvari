@@ -21,8 +21,31 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from core.i18n import LANG_EN, LANG_TR, tr
 from ui.widgets import ExperimentGuidePanel, ExperimentTask, THEME_AERO, THEME_LIQUID
 from PySide6.QtGui import QColor
+
+
+GUIDE_HTML_EN = """
+<h3>Simple Story &amp; Everyday Example</h3>
+<p>
+Remember the <b>chessboard grain legend</b>: 1 grain on square 1, 2 on square 2, 4 on square 3,
+doubling every step — like folding a sheet of paper! It starts tiny, then explodes!
+</p>
+<p>
+Simulating qubits on a normal computer works the same way: every <b>+1 qubit</b>
+<b>doubles</b> the required RAM / VRAM!
+</p>
+
+<h3>Numbers That Surprise Everyone</h3>
+<ul>
+  <li>1 qubit needs only <b>2 numbers</b>.</li>
+  <li>10 qubits need <b>1,024 numbers</b> (tiny!).</li>
+  <li>29 qubits need <b>8.0 GB</b> — almost filling an RTX 3060 (12 GB)!</li>
+  <li>35 qubits need <b>549 GB</b> — impossible for any home PC!</li>
+  <li>A real quantum computer does it with just <b>35 tiny particles</b>.</li>
+</ul>
+"""
 
 
 GUIDE_HTML = """
@@ -97,6 +120,7 @@ class BenchmarkTable(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self._lang = LANG_EN
         self.cpu_name, self.cpu_threads, self.total_ram_gb = _detect_system_info()
         self.pending_qubits: list[int] = []
         self.measured_n: list[int] = []
@@ -175,7 +199,8 @@ class BenchmarkTable(QWidget):
         rl.addWidget(info_card)
 
         # Memory Chart (log scale)
-        mem_group = QGroupBox("1) Üstel Bellek Duvarı (2ⁿ × 16 Byte — Logaritmik Ölçek)")
+        self.mem_group = QGroupBox("1) Üstel Bellek Duvarı (2ⁿ × 16 Byte — Logaritmik Ölçek)")
+        mem_group = self.mem_group
         ml = QVBoxLayout(mem_group)
         self.mem_plot = pg.PlotWidget()
         self.mem_plot.setMinimumSize(220, 140)
@@ -191,7 +216,8 @@ class BenchmarkTable(QWidget):
         rl.addWidget(mem_group, stretch=2)
 
         # Speed Chart (Measured CPU vs Theoretical RTX 3060)
-        spd_group = QGroupBox("2) Canlı İşlem Süresi: Ölçülen CPU vs Teorik RTX 3060")
+        self.spd_group = QGroupBox("2) Canlı İşlem Süresi: Ölçülen CPU vs Teorik RTX 3060")
+        spd_group = self.spd_group
         sl = QVBoxLayout(spd_group)
         self.spd_plot = pg.PlotWidget()
         self.spd_plot.setMinimumSize(220, 140)
@@ -216,7 +242,8 @@ class BenchmarkTable(QWidget):
         rl.addWidget(spd_group, stretch=2)
 
         # Controls
-        ctrl = QGroupBox("Test Kontrolleri")
+        self.ctrl_group = QGroupBox("Test Kontrolleri")
+        ctrl = self.ctrl_group
         cl = QVBoxLayout(ctrl)
         cl.setSpacing(6)
         ctrl_top = QHBoxLayout()
@@ -371,3 +398,33 @@ class BenchmarkTable(QWidget):
             pl.setBackground(bg)
             pl.getAxis("bottom").setTextPen(pen)
             pl.getAxis("left").setTextPen(pen)
+
+    def set_language(self, lang: str) -> None:
+        self._lang = lang
+        if lang == LANG_EN:
+            tasks = [
+                ExperimentTask("Task 1", "Start the Doubling Race!", "Set max qubits to 20 and click 'Start Benchmark'.", "Early qubits finish instantly, then every +1 qubit doubles memory & time!", lambda: self._apply_preset(20, start=True)),
+                ExperimentTask("Task 2", "See the RTX 3060 Wall (29 Qubits)", "Find where the red 12 GB line crosses the blue curve.", "RTX 3060 fits at most 29 qubits (8.0 GB). 30 qubits need 16 GB!", lambda: self._apply_preset(22, start=False)),
+                ExperimentTask("Task 3", "Find Your Own PC's Limit", "Follow the purple RAM line in the top chart.", f"This PC has ~{self.total_ram_gb:.1f} GB RAM (~{int(np.floor(np.log2(max(1, self.total_ram_gb * (1024**3) / 16))))} qubits max)!", lambda: self._apply_preset(18, start=True)),
+            ]
+            self.guide.set_language(lang, "Table 5: CPU vs RTX 3060 Scaling", GUIDE_HTML_EN, tasks)
+            self.mem_group.setTitle("1) Exponential Memory Wall (2ⁿ × 16 B — Log Scale)")
+            self.spd_group.setTitle("2) Live Gate Time: Measured CPU vs Theoretical RTX 3060")
+            self.ctrl_group.setTitle("Benchmark Controls")
+            self.btn_run.setText("Start Benchmark")
+            self.btn_clear.setText("Clear")
+            self.lbl_status.setText("Ready — click 'Start Benchmark'.")
+        else:
+            tasks = [
+                ExperimentTask("Görev 1", "Buğday Katlama Yarışını Başlat!", "Üst sınırı 20 kübit yap ve 'Canlı Ölçümü Başlat' butonuna bas.", "İlk kübitler göz açıp kapayınca biter ama her +1 kübitte süre ve hafıza ikiye katlanarak fırlayıp gider!", lambda: self._apply_preset(20, start=True)),
+                ExperimentTask("Görev 2", "Oyun Kartı Duvarını Gör (29 Kübit)", "Üst grafikte kırmızı 12 GB çizgisinin mavi çizgiyi nerede kestiğine bak.", "RTX 3060 (12 GB) en fazla 29 kübit sığdırır (8.0 GB). 30. kübit 16 GB ister ve kart taşar!", lambda: self._apply_preset(22, start=False)),
+                ExperimentTask("Görev 3", "Kendi Bilgisayarının Sınırını Bul", "Üst grafikteki mor RAM çizgisini takip et.", f"Bu bilgisayarda ~{self.total_ram_gb:.1f} GB RAM var; yaklaşık {int(np.floor(np.log2(max(1, self.total_ram_gb * (1024**3) / 16))))} kübitte tüm hafıza dolar!", lambda: self._apply_preset(18, start=True)),
+            ]
+            self.guide.set_language(lang, "Masa 5: CPU vs RTX 3060 Ölçek Testi", GUIDE_HTML, tasks)
+            self.mem_group.setTitle("1) Üstel Bellek Duvarı (2ⁿ × 16 Byte — Logaritmik Ölçek)")
+            self.spd_group.setTitle("2) Canlı İşlem Süresi: Ölçülen CPU vs Teorik RTX 3060")
+            self.ctrl_group.setTitle("Test Kontrolleri")
+            self.btn_run.setText("Canlı Ölçümü Başlat")
+            self.btn_clear.setText("Temizle")
+            self.lbl_status.setText("Hazır — 'Canlı Ölçümü Başlat' butonuna bas.")
+        self._on_maxq_changed()

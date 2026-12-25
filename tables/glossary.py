@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from core.i18n import LANG_EN, LANG_TR, tr
 from ui.widgets import THEME_AERO, THEME_LIQUID
 
 
@@ -525,6 +526,59 @@ GLOSSARY_TERMS: list[GlossaryTerm] = [
 ]
 
 
+CATEGORY_EN_MAP: dict[str, str] = {
+    "Tümü": "All",
+    "Temel Kavramlar": "Basics",
+    "Dalga & Girişim": "Waves & Interference",
+    "Kuantum Kapıları": "Quantum Gates",
+    "Dolanıklık & Bell": "Entanglement & Bell",
+    "Ölçüm & Gürültü": "Measurement & Noise",
+    "Donanım & Deney Araçları": "Hardware & Tools",
+}
+
+TERM_EN_DATA: dict[str, tuple[str, str, str]] = {
+    "Qubit": ("The building block of quantum computers; can hold a blend of 0 and 1 at the same time.", "A qubit is like a spinning coin in mid-air: until you catch and look at it, it holds both heads (0) and tails (1) at once.", "Used as the core building block across every experiment table."),
+    "Superposition": ("A quantum particle explores multiple paths or states at once until measured.", "A single photon hitting BS1 travels down both arms simultaneously as a probability wave, interfering with itself at BS2.", "Table 1 (both interferometer arms) and Table 4 (all maze corridors)."),
+    "Phase": ("The angle (0°–360°) that sets the rhythm and timing of a quantum wave.", "When two ripples arrive in sync they amplify; 180° out of sync they cancel out completely.", "Table 1 phase slider (φ) and God Mode beam colors."),
+    "Interference": ("Waves from different paths meet and either boost or cancel each other.", "Quantum algorithms cancel wrong answers with destructive interference and boost right answers with constructive interference.", "Table 1 BS2 output (100% D1, 0% D2 at φ=0°)."),
+    "Environmental Noise / Decoherence / Dephasing": ("Heat, vibration, or stray light scrambling the delicate rhythm of a quantum wave.", "When noise scrambles the phase, interference fades away and the system behaves like a classical 50–50 coin flip.", "Table 1 & 2 noise sliders."),
+    "Measurement & Wavefunction Collapse": ("Looking at a quantum wave forces all possibilities to collapse into one definite result.", "A photon travels like a wave, yet triggers only one detector (D1, D2, or Bomb) when measured.", "Table 1 single-photon shots."),
+    "Statevector & Probability Amplitude": ("The hidden mathematical wave map holding every outcome's chance and phase.", "In a simulation we can peek at RAM values without collapsing the wave — we call that God Mode!", "Table 1 'God Mode' toggle."),
+    "Beam Splitter (BS1 / BS2)": ("A special half-mirror that transmits part of the light (usually 50%) and reflects the rest.", "A classical marble bounces or passes; a single photon splits into a superposition across both arms.", "Table 1 BS1, BS2, and ratio slider."),
+    "Interaction-Free Measurement (Elitzur–Vaidman)": ("Proving an object is there without letting a single photon hit it!", "An active bomb blocks the lower arm and breaks interference, so the normally dark D2 detector can click safely.", "Table 1 Active Bomb mode."),
+    "Shots": ("How many times an experiment is repeated to measure outcome percentages.", "One photon lights one lamp; 10,000 shots reveal the true probabilities.", "Table 1 & 2 shot buttons."),
+    "Entanglement": ("Two or more qubits sharing one unified quantum state across any distance.", "Measuring one instantly correlates with the other in ways no classical cheat sheet can reproduce.", "Table 2 (Bell/CHSH) and Table 3 (Teleportation)."),
+    "Bell Inequality / CHSH Bound (2 vs 2√2)": ("Classical local physics caps S at 2.00; quantum entanglement hits 2√2 ≈ 2.828!", "If S exceeds 2.00, hidden pre-written instruction models are ruled out experimentally (2022 Nobel Prize).", "Table 2 S-Meter."),
+    "Local Realism": ("The everyday idea that objects have definite properties before we look and no faster-than-light influence.", "Bell tests prove the quantum world violates local realism.", "Table 2 Quantum vs Classical comparison."),
+    "Local Hidden Variables": ("Einstein's idea that particles carry a secret cheat sheet from the moment they split.", "In Table 2's classical mode, S can never exceed 2.00.", "Table 2 Classical Hidden Variable mode."),
+    "Correlation": ("A score from -1 to +1 measuring how often Alice and Bob agree or disagree.", "Classical correlation drops linearly with angle difference; quantum follows a curved cosine.", "Table 2 Correlation Curve."),
+    "Tsirelson Bound": ("The maximum CHSH score even quantum mechanics allows: 2√2 ≈ 2.828.", "Reaching 2.828 beats classical physics (2.00) while still forbidding faster-than-light signaling.", "Table 2 optimal angles (0°/90°/45°/135°)."),
+    "Bell State": ("A maximally entangled two-qubit state: (|00⟩ + |11⟩) / √2.", "Each qubit looks random alone, yet identical angles always match 100%.", "Table 2 source & Table 3 purple link."),
+    "Visibility Threshold / Werner State": ("Minimum state purity (70.7%, i.e., noise < 29.3%) required to break S > 2.00.", "Above 29.3% noise, S falls below 2.00 and Bell violation vanishes.", "Table 2 noise threshold."),
+    "Quantum Walk & Grover Amplitude Amplification": ("Probability waves spreading through all paths and boosting the target.", "Quantum walks spread linearly (∝ t) instead of classically (∝ √t).", "Table 4 (1D walk & 2D maze)."),
+    "Quantum Teleportation": ("Transferring a qubit's exact quantum state using entanglement plus 2 classical bits.", "Alice's original is destroyed on measurement; Bob applies X/Z corrections to recover 100% Fidelity.", "Table 3 Teleportation tab."),
+    "No-Cloning Theorem": ("It is physically impossible to make an exact copy of an unknown quantum state.", "Unlike Ctrl+C/Ctrl+V, teleportation moves the state rather than duplicating it.", "Table 3 Teleportation note."),
+    "Quantum Eraser": ("Erasing which-path information so interference patterns reappear in subsets.", "Total D1 stays flat at 50%, yet R0 and R1 coincidence subsets recover crisp waves.", "Table 3 Eraser tab."),
+    "Fidelity": ("Accuracy score (0%–100%) measuring how close Bob's qubit is to Alice's original.", "Noise or missing classical bits lowers Fidelity below 100%.", "Table 3 Bloch spheres & summary."),
+    "Bloch Sphere": ("A 3D globe map showing every pure or mixed state of a single qubit.", "North pole is |0⟩, south pole is |1⟩, equator is 50–50 superposition with phase.", "Table 3 mini Bloch spheres."),
+    "Exponential Memory Wall": ("Every added qubit doubles the RAM/VRAM needed on a classical computer.", "29 qubits fill ~8 GB (RTX 3060 limit); 35 qubits need 549 GB!", "Table 5 scaling chart."),
+    "Photon": ("The tiniest indivisible packet of light energy.", "Even single photons fired one by one interfere with themselves like ripples.", "Table 1 photon source."),
+    "Classical Bit": ("Standard computer unit: strictly 0 (off) or 1 (on).", "Unlike a qubit, it cannot sit in a superposition of both.", "Table 3 classical bits (m0, m1)."),
+    "Wave-Particle Duality": ("Quantum objects travel as waves and arrive as localized particles.", "God Mode shows the wave; detector clicks show the particle.", "Table 1."),
+    "Schrödinger's Cat": ("Famous thought experiment illustrating superposition inside a closed box.", "Before opening the box, quantum math keeps possibilities blended.", "Core concept behind Tables 1–3."),
+    "Heisenberg Uncertainty Principle": ("You cannot measure both exact position and exact momentum simultaneously.", "A fundamental wave property of nature, not a broken tool.", "Path-vs-interference tradeoff in Table 1."),
+    "Quantum Tunneling": ("A tiny particle passing through an energy barrier it classically cannot climb.", "Wave amplitudes leak slightly through thin walls and sometimes emerge on the far side.", "Conceptual companion to Tables 1 & 4."),
+    "Hadamard Gate": ("Creates an equal 50–50 superposition from |0⟩ or |1⟩ — a quantum coin flip!", "Applying H twice restores the original state via interference.", "Table 1 BS1/BS2, Table 3 & 4."),
+    "Pauli-X & Pauli-Z Gates": ("X flips 0↔1 (like NOT); Z flips the wave's phase sign.", "Used by Bob to reconstruct Alice's teleported qubit.", "Table 3 correction gate."),
+    "CNOT Gate": ("Flips the target qubit if the control qubit is |1⟩.", "Combined with H, CNOT creates quantum entanglement.", "Table 3 Alice circuit."),
+    "Probability": ("A number from 0% to 100% measuring how likely an outcome is.", "Quantum mechanics predicts exact probabilities verified over many shots.", "All percentage charts."),
+    "Delayed Choice": ("Choosing how to sort marker measurements after the photon already traveled.", "Past totals stay fixed (50%), while subsets reveal or hide waves.", "Table 3 Eraser tab."),
+    "Grover's Search Algorithm": ("Speeds up searching an unsorted list by flipping the target's phase.", "Finds a needle in N boxes in ~√N steps instead of ~N/2.", "Table 4 2D maze oracle."),
+    "Quantum vs Classical Computer": ("Classical tries sequentially; quantum uses interference to amplify right answers.", "Great for molecules, optimization, and cryptography — not replacing everyday apps.", "Tables 4 & 5."),
+    "Quantum Circuit": ("A left-to-right diagram showing qubits passing through gates and measurements.", "Like sheet music reading notes across time.", "Table 3 teleportation diagram."),
+}
+
+
 class GlossaryPage(QWidget):
     """Searchable, filterable Quantum Glossary page for beginners and kids."""
 
@@ -543,8 +597,10 @@ class GlossaryPage(QWidget):
         self._active_category = "Tümü"
         self._cat_buttons: list[QPushButton] = []
         self._mode = THEME_LIQUID
+        self._lang = LANG_EN
         self._build_ui()
         self.apply_theme_mode(THEME_LIQUID)
+        self.set_language(LANG_EN)
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
@@ -618,6 +674,33 @@ class GlossaryPage(QWidget):
         self.scroll.setWidget(self.cards_container)
         root.addWidget(self.scroll, stretch=1)
 
+    def set_language(self, lang: str) -> None:
+        self._lang = lang
+        if lang == LANG_EN:
+            self.title_lbl.setText("Quantum Glossary (39 Concepts with Everyday Examples)")
+            self.subtitle_lbl.setText(
+                "Simple explanations and fun everyday analogies for every quantum concept. Search or pick a category!"
+            )
+            self.search_input.setPlaceholderText(
+                "Search term or example... (e.g. cat, tunnel, hadamard, coin, dice, bomb, phase)"
+            )
+            for btn in self._cat_buttons:
+                raw = btn.property("categoryName")
+                btn.setText(CATEGORY_EN_MAP.get(raw, raw).replace("&", "&&"))
+        else:
+            self.title_lbl.setText("Kuantum Sözlüğü (İlkokul Seviyesinde Örnekli Rehber)")
+            self.subtitle_lbl.setText(
+                "Tüm kuantum terimlerinin sade açıklamaları ve günlük hayattan eğlenceli örnekleri. "
+                "Aramak istediğin kelimeyi yazabilir veya kategori seçebilirsin."
+            )
+            self.search_input.setPlaceholderText(
+                "Terim veya örnek ara... (örn: kedi, tünelleme, hadamard, para, zar, bomba, faz)"
+            )
+            for btn in self._cat_buttons:
+                raw = btn.property("categoryName")
+                btn.setText(raw.replace("&", "&&"))
+        self._render_cards()
+
     def apply_theme_mode(self, mode: str) -> None:
         self._mode = mode
         if mode == THEME_AERO:
@@ -659,20 +742,30 @@ class GlossaryPage(QWidget):
         for entry in GLOSSARY_TERMS:
             if self._active_category != "Tümü" and entry.category != self._active_category:
                 continue
+            en_bundle = TERM_EN_DATA.get(entry.english)
             haystack = (
-                f"{entry.term} {entry.english} {entry.category} "
-                f"{entry.one_liner} {entry.explanation} {entry.example} {entry.where_in_lab}"
+                f"{entry.term} {entry.english} {entry.category} {CATEGORY_EN_MAP.get(entry.category, '')} "
+                f"{entry.one_liner} {entry.explanation} {entry.example} {entry.where_in_lab} "
+                f"{' '.join(en_bundle) if en_bundle else ''}"
             ).lower()
             if query and query not in haystack:
                 continue
 
-            self.cards_layout.addWidget(self._make_term_card(entry, self._mode))
+            self.cards_layout.addWidget(self._make_term_card(entry, self._mode, self._lang))
             shown += 1
 
-        self.count_label.setText(f"{shown} / {total} kavram gösteriliyor")
+        self.count_label.setText(
+            tr(self._lang, f"{shown} / {total} concepts", f"{shown} / {total} kavram gösteriliyor")
+        )
 
         if shown == 0:
-            empty = QLabel("Aramanla eşleşen kavram bulunamadı. Başka bir kelime deneyebilirsin.")
+            empty = QLabel(
+                tr(
+                    self._lang,
+                    "No matching concepts found. Try another keyword!",
+                    "Aramanla eşleşen kavram bulunamadı. Başka bir kelime deneyebilirsin.",
+                )
+            )
             empty.setStyleSheet("color: #94a3b8; font-size: 14px; padding: 20px;")
             empty.setAlignment(Qt.AlignCenter)
             self.cards_layout.addWidget(empty)
@@ -680,8 +773,16 @@ class GlossaryPage(QWidget):
         self.cards_layout.addStretch()
 
     @staticmethod
-    def _make_term_card(entry: GlossaryTerm, mode: str = THEME_LIQUID) -> QFrame:
+    def _make_term_card(entry: GlossaryTerm, mode: str = THEME_LIQUID, lang: str = LANG_EN) -> QFrame:
         aero = mode == THEME_AERO
+        is_en = lang == LANG_EN
+        en_bundle = TERM_EN_DATA.get(entry.english)
+        disp_term = entry.english if is_en else entry.term
+        disp_sub = entry.term if is_en else entry.english
+        disp_cat = CATEGORY_EN_MAP.get(entry.category, entry.category) if is_en else entry.category
+        disp_one = en_bundle[0] if (is_en and en_bundle) else entry.one_liner
+        disp_exp = en_bundle[1] if (is_en and en_bundle) else entry.explanation
+        disp_where = en_bundle[2] if (is_en and en_bundle) else entry.where_in_lab
         card = QFrame()
         if aero:
             card.setStyleSheet(
@@ -703,14 +804,14 @@ class GlossaryPage(QWidget):
         term_col = "#0369a1" if aero else "#7dd3fc"
         eng_col = "#0284c7" if aero else "#94a3b8"
         lbl_term = QLabel(
-            f"{entry.term}  <span style='color:{eng_col}; font-weight:400;'>({entry.english})</span>"
+            f"{disp_term}  <span style='color:{eng_col}; font-weight:400;'>({disp_sub})</span>"
         )
         lbl_term.setTextFormat(Qt.RichText)
         lbl_term.setWordWrap(True)
         lbl_term.setStyleSheet(f"font-size: 15px; font-weight: 700; color: {term_col}; border: none;")
         header_row.addWidget(lbl_term, stretch=1)
 
-        badge = QLabel(entry.category)
+        badge = QLabel(disp_cat)
         badge_style = (
             "background-color: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 10px; "
             "padding: 3px 10px; font-size: 11px; font-weight: 700;"
@@ -722,31 +823,32 @@ class GlossaryPage(QWidget):
         header_row.addWidget(badge, alignment=Qt.AlignTop)
         vbox.addLayout(header_row)
 
-        lbl_one = QLabel(f"<b>Kısaca:</b> {entry.one_liner}")
+        lbl_one = QLabel(f"<b>{tr(lang, 'In short:', 'Kısaca:')}</b> {disp_one}")
         lbl_one.setWordWrap(True)
         lbl_one.setTextFormat(Qt.RichText)
         lbl_one.setStyleSheet(f"font-size: 12.5px; color: {'#b45309' if aero else '#fde047'}; border: none;")
         vbox.addWidget(lbl_one)
 
-        lbl_exp = QLabel(entry.explanation)
+        lbl_exp = QLabel(disp_exp)
         lbl_exp.setWordWrap(True)
         lbl_exp.setStyleSheet(f"font-size: 12.5px; color: {'#0c2e4a' if aero else '#eaf4ff'}; border: none;")
         vbox.addWidget(lbl_exp)
 
-        lbl_example = QLabel(f"💡 <b>Günlük Hayattan Örnek:</b> {entry.example}")
-        lbl_example.setWordWrap(True)
-        lbl_example.setTextFormat(Qt.RichText)
-        lbl_example.setStyleSheet(
-            "QLabel { background-color: rgba(224, 242, 254, 230); border: 1.5px solid #0ea5e9; "
-            "border-radius: 9px; padding: 6px 10px; font-size: 12.5px; color: #0c4a6e; }"
-            if aero
-            else "QLabel { background-color: rgba(14, 48, 72, 180); border: 1px solid rgba(56,189,248,145); "
-            "border-radius: 9px; padding: 6px 10px; font-size: 12.5px; color: #cffafe; }"
-        )
-        vbox.addWidget(lbl_example)
+        if not is_en:
+            lbl_example = QLabel(f"💡 <b>Günlük Hayattan Örnek:</b> {entry.example}")
+            lbl_example.setWordWrap(True)
+            lbl_example.setTextFormat(Qt.RichText)
+            lbl_example.setStyleSheet(
+                "QLabel { background-color: rgba(224, 242, 254, 230); border: 1.5px solid #0ea5e9; "
+                "border-radius: 9px; padding: 6px 10px; font-size: 12.5px; color: #0c4a6e; }"
+                if aero
+                else "QLabel { background-color: rgba(14, 48, 72, 180); border: 1px solid rgba(56,189,248,145); "
+                "border-radius: 9px; padding: 6px 10px; font-size: 12.5px; color: #cffafe; }"
+            )
+            vbox.addWidget(lbl_example)
 
         lbl_where = QLabel(
-            f"<b style='color:{'#047857' if aero else '#6ee7b7'};'>Laboratuvarda Nerede?</b> {entry.where_in_lab}"
+            f"<b style='color:{'#047857' if aero else '#6ee7b7'};'>{tr(lang, 'Where in the Lab?', 'Laboratuvarda Nerede?')}</b> {disp_where}"
         )
         lbl_where.setWordWrap(True)
         lbl_where.setTextFormat(Qt.RichText)

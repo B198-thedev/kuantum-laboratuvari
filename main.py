@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from core.i18n import LANG_EN, LANG_TR, tr
 from tables.bell_chsh import BellCHSHTable
 from tables.benchmark import BenchmarkTable
 from tables.glossary import GlossaryPage
@@ -55,12 +56,17 @@ class QuantumWaveBanner(QWidget):
         self.setFixedHeight(114)
         self._phase = 0.0
         self._mode = THEME_LIQUID
+        self._lang = LANG_EN
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._tick)
         self._timer.start(33)
 
     def set_theme_mode(self, mode: str) -> None:
         self._mode = mode
+        self.update()
+
+    def set_language(self, lang: str) -> None:
+        self._lang = lang
         self.update()
 
     def _tick(self) -> None:
@@ -159,19 +165,23 @@ class QuantumWaveBanner(QWidget):
         # Text overlay
         p.setFont(QFont("Segoe UI", 18, QFont.Bold))
         p.setPen(title_col)
-        p.drawText(24, 44, "Kuantum Deney Laboratuvarı")
+        p.drawText(24, 44, tr(self._lang, "Quantum Experiment Lab", "Kuantum Deney Laboratuvarı"))
 
         p.setFont(QFont("Segoe UI", 9))
         p.setPen(sub_col)
         p.drawText(
             24,
             70,
-            "İlkokul düzeyinde örnekli rehberler, Tanrı Modu ve akıcı animasyonlu deney masaları!",
+            tr(
+                self._lang,
+                "Kid-friendly examples, God Mode wave view, and live animated experiment benches!",
+                "İlkokul düzeyinde örnekli rehberler, Tanrı Modu ve akıcı animasyonlu deney masaları!",
+            ),
         )
 
         p.setFont(QFont("Segoe UI", 9, QFont.Bold))
         p.setPen(eq_col)
-        p.drawText(24, 94, "|ψ⟩ = α|0⟩ + βe^(iφ)|1⟩   •   Liquid Glass & Frutiger Aero v2.1")
+        p.drawText(24, 94, "|ψ⟩ = α|0⟩ + βe^(iφ)|1⟩   •   Liquid Glass & Frutiger Aero v2.2")
 
 
 class GlassExperimentCard(QFrame):
@@ -213,12 +223,18 @@ class GlassExperimentCard(QFrame):
         self.lbl_desc.setWordWrap(True)
         vbox.addWidget(self.lbl_desc)
 
-        self.btn = QPushButton("Masayı Aç")
+        self.btn = QPushButton("Open Table")
         self.btn.setProperty("accent", True)
         self.btn.clicked.connect(lambda: on_select_page(page_index))
         vbox.addWidget(self.btn, alignment=Qt.AlignLeft)
 
         self.set_theme_mode(THEME_LIQUID)
+
+    def set_content(self, title: str, desc: str, badge: str, btn_text: str) -> None:
+        self.lbl_title.setText(title)
+        self.lbl_desc.setText(desc)
+        self.lbl_badge.setText(badge)
+        self.btn.setText(btn_text)
 
     def set_theme_mode(self, mode: str) -> None:
         self._mode = mode
@@ -383,6 +399,31 @@ class LabHubPage(QWidget):
         for c in self._cards:
             c.set_theme_mode(mode)
 
+    def set_language(self, lang: str) -> None:
+        self.banner.set_language(lang)
+        if lang == LANG_EN:
+            data = [
+                ("Table 1: Mach–Zehnder & Bomb Test", "Single-photon wave interference and detecting a bomb without ever touching it.", "LIVE"),
+                ("Quantum Glossary (39 Concepts)", "Simple, kid-friendly explanations and everyday examples for every term.", "GUIDE"),
+                ("Table 2: Bell / CHSH Entanglement", "Break the classical 2.00 limit and reach the 2.828 quantum record with live angles.", "LIVE"),
+                ("Table 3: Teleportation & Eraser", "Teleport a qubit recipe with 100% fidelity and erase path info to restore waves.", "LIVE"),
+                ("Table 4: Quantum Walk & Maze", "Watch a blind ant race a magic quantum wave across a 1D line and 2D maze.", "LIVE"),
+                ("Table 5: CPU vs RTX 3060 Scaling", "Live NumPy speed benchmark and the exponential 2ⁿ memory wall like chessboard rice.", "LIVE"),
+            ]
+            btn_txt = "Open Table"
+        else:
+            data = [
+                ("Masa 1: Mach–Zehnder & Bomba Testi", "Su dalgası örneğiyle tek fotonun girişimi ve balona/bombaya hiç dokunmadan varlığını bilmek.", "AKTİF"),
+                ("Kuantum Sözlüğü (39 Kavram)", "Tüm kavramların ilkokul seviyesinde sade anlatımları ve günlük hayattan eğlenceli örnekleri.", "REHBER"),
+                ("Masa 2: Bell / CHSH Dolanıklık Deneyi", "Sihirli ikiz zarlarla klasik 2.00 sınırının aşılıp 2.828 kuantum rekoruna çıkışını ölçme.", "AKTİF"),
+                ("Masa 3: Kuantum Işınlama & Silici", "Gizli kurabiye tarifini %100 doğrulukla ışınlama ve silgiyle dalga desenlerini geri getirme.", "AKTİF"),
+                ("Masa 4: Kuantum Yürüyüşü & Labirent", "Gözleri bağlı karınca ile tüm koridorlara birden akan sihirli su dalgasının canlı yarışı.", "AKTİF"),
+                ("Masa 5: CPU vs RTX 3060 Ölçek Testi", "Satranç tahtasındaki buğday katlama gibi büyüyen 2ⁿ bellek duvarı ve canlı hız testi.", "AKTİF"),
+            ]
+            btn_txt = "Masayı Aç"
+        for card, (t, d, b) in zip(self._cards, data):
+            card.set_content(t, d, b, btn_txt)
+
 
 class QuantumLabWindow(QMainWindow):
     """Main window hosting animated Liquid Glass / Frutiger Aero backdrop & tables."""
@@ -390,7 +431,8 @@ class QuantumLabWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self._theme_mode = THEME_LIQUID
-        self.setWindowTitle("Kuantum Laboratuvarı v2.1 — Liquid Glass & Frutiger Aero")
+        self._lang = LANG_EN
+        self.setWindowTitle("Quantum Lab v2.2 — Liquid Glass & Frutiger Aero")
         screen = QApplication.primaryScreen()
         if screen is not None:
             avail = screen.availableGeometry()
@@ -444,12 +486,12 @@ class QuantumLabWindow(QMainWindow):
             self.menu_list.addItem(QListWidgetItem(text))
         sb_layout.addWidget(self.menu_list, stretch=1)
 
-        # Live Theme Switcher card (Liquid Glass <-> Frutiger Aero)
+        # Live Theme & Language Switcher card
         self.theme_box = QFrame()
         tb_layout = QVBoxLayout(self.theme_box)
         tb_layout.setContentsMargins(8, 8, 8, 8)
         tb_layout.setSpacing(5)
-        self.lbl_theme_title = QLabel("Tasarım Teması")
+        self.lbl_theme_title = QLabel("Theme & Language")
         self.lbl_theme_title.setAlignment(Qt.AlignCenter)
         tb_layout.addWidget(self.lbl_theme_title)
 
@@ -468,9 +510,26 @@ class QuantumLabWindow(QMainWindow):
             b.setStyleSheet("padding: 5px 6px; font-size: 11px;")
             btn_theme_row.addWidget(b)
         tb_layout.addLayout(btn_theme_row)
+
+        btn_lang_row = QHBoxLayout()
+        btn_lang_row.setSpacing(4)
+        self.btn_en = QPushButton("EN")
+        self.btn_en.setCheckable(True)
+        self.btn_en.setChecked(True)
+        self.btn_en.clicked.connect(lambda: self._set_language(LANG_EN))
+
+        self.btn_tr = QPushButton("TR")
+        self.btn_tr.setCheckable(True)
+        self.btn_tr.clicked.connect(lambda: self._set_language(LANG_TR))
+
+        for b in (self.btn_en, self.btn_tr):
+            b.setStyleSheet("padding: 4px 6px; font-size: 11px;")
+            btn_lang_row.addWidget(b)
+        tb_layout.addLayout(btn_lang_row)
+
         sb_layout.addWidget(self.theme_box)
 
-        self.footer = QLabel("v2.1  •  Liquid Glass / Aero")
+        self.footer = QLabel("v2.2  •  EN / TR  •  Glass / Aero")
         self.footer.setAlignment(Qt.AlignCenter)
         sb_layout.addWidget(self.footer)
 
@@ -511,8 +570,94 @@ class QuantumLabWindow(QMainWindow):
             "Masa 5: CPU vs RTX 3060 Kübit Ölçek Testi  |  Canlı NumPy Benchmark",
             "Kuantum Sözlüğü  |  İlkokul Seviyesinde Örnekli 39 Kavram",
         ]
-        self.statusBar().showMessage(self._status_messages[0])
+        self.statusBar().showMessage("")
         self._apply_chrome_theme(THEME_LIQUID)
+        self._set_language(LANG_EN, force=True)
+
+    def _set_language(self, lang: str, force: bool = False) -> None:
+        if not force and lang == self._lang:
+            self.btn_en.setChecked(lang == LANG_EN)
+            self.btn_tr.setChecked(lang == LANG_TR)
+            return
+        self._lang = lang
+        self.btn_en.setChecked(lang == LANG_EN)
+        self.btn_tr.setChecked(lang == LANG_TR)
+
+        if lang == LANG_EN:
+            self.setWindowTitle("Quantum Lab v2.2 — Liquid Glass & Frutiger Aero")
+            self.lbl_brand.setText("QUANTUM LAB")
+            self.lbl_sub.setText(
+                "Frutiger Aero Optical Simulator"
+                if self._theme_mode == THEME_AERO
+                else "Liquid Glass Optical Simulator"
+            )
+            self.lbl_theme_title.setText("Theme & Language")
+            menu_texts = [
+                "Home",
+                "1. Mach–Zehnder & Bomb",
+                "2. Bell / CHSH Entanglement",
+                "3. Teleportation & Eraser",
+                "4. Quantum Walk & Maze",
+                "5. CPU vs RTX 3060 Scale",
+                "Quantum Glossary",
+            ]
+            self._status_messages = [
+                "Home  |  All 5 Experiment Tables & 39-Term Glossary Active (v2.2)",
+                "Table 1: Mach–Zehnder & Bomb Test  |  Live Statevector + God Mode",
+                "Table 2: Bell / CHSH Entanglement  |  Classical (2.00) vs Quantum (2.828)",
+                "Table 3: Quantum Teleportation & Delayed-Choice Eraser  |  3-Qubit Density Matrix",
+                "Table 4: Quantum Walk & 2D Maze Wave Propagation",
+                "Table 5: CPU vs RTX 3060 Qubit Scaling  |  Live NumPy Benchmark",
+                "Quantum Glossary  |  39 Kid-Friendly Concepts with Everyday Examples",
+            ]
+        else:
+            self.setWindowTitle("Kuantum Laboratuvarı v2.2 — Liquid Glass & Frutiger Aero")
+            self.lbl_brand.setText("KUANTUM LAB")
+            self.lbl_sub.setText(
+                "Frutiger Aero Optik Simülatör"
+                if self._theme_mode == THEME_AERO
+                else "Liquid Glass Optik Simülatör"
+            )
+            self.lbl_theme_title.setText("Tema & Dil")
+            menu_texts = [
+                "Ana Menü",
+                "1. Mach–Zehnder & Bomba",
+                "2. Bell / CHSH Dolanıklık",
+                "3. Işınlama & Silici",
+                "4. Kuantum Yürüyüşü",
+                "5. CPU vs RTX 3060 Ölçek",
+                "Kuantum Sözlüğü",
+            ]
+            self._status_messages = [
+                "Ana Menü  |  Tüm 5 Deney Masası & 39 Kavramlı Sözlük Aktif (v2.2)",
+                "Masa 1: Mach–Zehnder & Bomba Testi  |  Canlı Statevector + Tanrı Modu",
+                "Masa 2: Bell / CHSH Dolanıklık Deneyi  |  Klasik (2.00) vs Kuantum (2.828)",
+                "Masa 3: Kuantum Işınlama & Gecikmeli Seçim Silicisi  |  3-Kübit Yoğunluk Matrisi",
+                "Masa 4: Kuantum Yürüyüşü & 2D Labirent Dalga Çözülüşü",
+                "Masa 5: CPU vs RTX 3060 Kübit Ölçek Testi  |  Canlı NumPy Benchmark",
+                "Kuantum Sözlüğü  |  İlkokul Seviyesinde Örnekli 39 Kavram",
+            ]
+
+        for i, txt in enumerate(menu_texts):
+            item = self.menu_list.item(i)
+            if item is not None:
+                item.setText(txt)
+
+        for page in (
+            self.hub_page,
+            self.masa1,
+            self.masa2,
+            self.masa3,
+            self.masa4,
+            self.masa5,
+            self.glossary_page,
+        ):
+            if hasattr(page, "set_language"):
+                page.set_language(lang)
+
+        cur = self.stack.currentIndex()
+        if 0 <= cur < len(self._status_messages):
+            self.statusBar().showMessage(self._status_messages[cur])
 
     def _set_theme(self, mode: str) -> None:
         if mode == self._theme_mode:
@@ -545,7 +690,9 @@ class QuantumLabWindow(QMainWindow):
 
     def _apply_chrome_theme(self, mode: str) -> None:
         if mode == THEME_AERO:
-            self.lbl_sub.setText("Frutiger Aero Optik Simülatör")
+            self.lbl_sub.setText(
+                "Frutiger Aero Optical Simulator" if self._lang == LANG_EN else "Frutiger Aero Optik Simülatör"
+            )
             self.sidebar.setStyleSheet(
                 "QFrame { background-color: rgba(255, 255, 255, 165); "
                 "border-right: 1.5px solid rgba(56, 189, 248, 175); }"
@@ -583,7 +730,9 @@ class QuantumLabWindow(QMainWindow):
             self.lbl_theme_title.setStyleSheet("font-size: 11px; font-weight: 700; color: #0369a1; border: none;")
             self.footer.setStyleSheet("font-size: 10.5px; color: #0c4a6e; font-weight: 600; border: none;")
         else:
-            self.lbl_sub.setText("Liquid Glass Optik Simülatör")
+            self.lbl_sub.setText(
+                "Liquid Glass Optical Simulator" if self._lang == LANG_EN else "Liquid Glass Optik Simülatör"
+            )
             self.sidebar.setStyleSheet(
                 "QFrame { background-color: rgba(7, 17, 36, 170); "
                 "border-right: 1px solid rgba(148, 218, 255, 78); }"

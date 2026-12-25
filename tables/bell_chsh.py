@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from core.i18n import LANG_EN, LANG_TR, tr
 from core.quantum_math import (
     CHSHResult,
     bell_correlation,
@@ -40,6 +41,32 @@ from core.quantum_math import (
     sample_outcomes,
 )
 from ui.widgets import ExperimentGuidePanel, ExperimentTask, THEME_AERO, THEME_LIQUID
+
+
+GUIDE_HTML_EN = """
+<h3>Simple Story &amp; Everyday Example</h3>
+<p>
+Imagine mailing <b>a pair of gloves</b> to two different cities: even before opening the boxes,
+which one is left or right is already decided!
+</p>
+<p>
+Now imagine <b>two magic twin dice</b>. If they carried a secret <i>cheat sheet (Einstein's envelope)</i>
+telling them how to answer at every angle, their CHSH score (<b>S</b>) could never beat <b>2.00</b>.
+Real entangled qubits reach <b>2.828</b> — shattering the classical wall! (2022 Nobel Prize in Physics!)
+</p>
+
+<h3>Normal World vs. Quantum World</h3>
+<ul>
+  <li><span class="classical">Classical Limit (S &le; 2.00):</span> No hidden cheat sheet can ever exceed 2.00.</li>
+  <li><span class="quantum">Quantum Record (S = 2.828):</span> Optimal angles (0°, 90°, 45°, 135°) clearly break 2.00!</li>
+</ul>
+
+<h3>What Can You Try?</h3>
+<ul>
+  <li>Adjust <b>Alice</b> and <b>Bob</b> angles and measure <i>10,000</i> pairs to watch the S-Meter!</li>
+  <li>Raise noise past 29.3% to see entanglement weaken below the red line.</li>
+</ul>
+"""
 
 
 GUIDE_HTML = """
@@ -399,6 +426,7 @@ class BellCHSHTable(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self._lang = LANG_EN
         self.rng = np.random.default_rng()
         self.total_pairs = 0
         self.emp_result: CHSHResult | None = None
@@ -478,7 +506,8 @@ class BellCHSHTable(QWidget):
         right_layout.addLayout(bottom_row, stretch=2)
 
         # Controls group
-        ctrl_group = QGroupBox("Deney Kontrolleri && Ölçüm Açıları")
+        self.ctrl_group = QGroupBox("Deney Kontrolleri && Ölçüm Açıları")
+        ctrl_group = self.ctrl_group
         ctrl_layout = QVBoxLayout(ctrl_group)
         ctrl_layout.setSpacing(6)
 
@@ -557,7 +586,8 @@ class BellCHSHTable(QWidget):
         bottom_row.addWidget(ctrl_group, stretch=1)
 
         # Live Correlation Curve Group
-        plot_group = QGroupBox("Korelasyon Eğrisi: Kuantum (Siyan) vs Klasik (Kırmızı)")
+        self.plot_group = QGroupBox("Korelasyon Eğrisi: Kuantum (Siyan) vs Klasik (Kırmızı)")
+        plot_group = self.plot_group
         plot_layout = QVBoxLayout(plot_group)
 
         self.corr_stats = QLabel("E(a,b)=+0.71 | E(a,b')=-0.71 | E(a',b)=+0.71 | E(a',b')=+0.71")
@@ -663,13 +693,21 @@ class BellCHSHTable(QWidget):
         self.lbl_b.setText(f"Bob b: {b:.0f}°")
         self.lbl_bp.setText(f"Bob b': {bp:.0f}°")
         self.noise_label.setText(
-            f"Ortam Gürültüsü: %{int(noise * 100)}  (Kuantum Eşiği: %29.3)"
+            tr(
+                self._lang,
+                f"Environment Noise: {int(noise * 100)}%  (Quantum Threshold: 29.3%)",
+                f"Ortam Gürültüsü: %{int(noise * 100)}  (Kuantum Eşiği: %29.3)",
+            )
         )
 
         theo = evaluate_chsh_theoretical(a, ap, b, bp, vis, classical)
         self.theo = theo
 
-        pairs_txt = f"  |  Ölçülen Çift: {self.total_pairs:,}" if self.total_pairs > 0 else ""
+        pairs_txt = (
+            tr(self._lang, f"  |  Pairs: {self.total_pairs:,}", f"  |  Ölçülen Çift: {self.total_pairs:,}")
+            if self.total_pairs > 0
+            else ""
+        )
         self.corr_stats.setText(
             f"E(a,b)={theo.e_ab:+.2f}  |  E(a,b')={theo.e_ab_prime:+.2f}  |  "
             f"E(a',b)={theo.e_a_prime_b:+.2f}  |  E(a',b')={theo.e_a_prime_b_prime:+.2f}{pairs_txt}"
@@ -695,7 +733,16 @@ class BellCHSHTable(QWidget):
         self._update_live_note(theo, noise, classical)
 
     def _update_live_note(self, theo: CHSHResult, noise: float, classical: bool) -> None:
-        if classical:
+        if self._lang == LANG_EN:
+            if classical:
+                text = f"<b>Secret Envelope Mode (Classical):</b> Twins answer from a pre-written cheat sheet. Score <b>S = {theo.s_value:.3f}</b> — can never beat <b>2.00</b>!"
+            elif theo.violates_bell:
+                text = f"<b>RECORD BROKEN! (S = {theo.s_value:.3f} &gt; 2.00)</b> No classical cheat sheet can match this correlation! Watch the cyan curve bulge past the red triangle!"
+            elif noise >= 0.293:
+                text = f"<b>Too Much Fog ({int(noise*100)}% &ge; 29.3%):</b> Noise weakened the bond; score dropped to <b>S = {theo.s_value:.3f}</b>."
+            else:
+                text = f"<b>Below the Wall (S = {theo.s_value:.3f} &le; 2.00):</b> Entangled, but try clicking 'Optimal' angles (0°, 90°, 45°, 135°)!"
+        elif classical:
             text = (
                 f"<b>Gizli Zarf Modu (Klasik):</b> İkizler cebindeki kopya kağıdıyla cevap veriyor. "
                 f"Puan <b>S = {theo.s_value:.3f}</b> — kırmızı <b>2.00</b> duvarını asla geçemez!"
@@ -753,6 +800,44 @@ class BellCHSHTable(QWidget):
 
     def canvas_tick(self) -> None:
         self.canvas.advance_animation()
+
+    def set_language(self, lang: str) -> None:
+        self._lang = lang
+        if lang == LANG_EN:
+            tasks = [
+                ExperimentTask("Task 1", "Break the 2.00 Wall! (Nobel Result)", "In Quantum mode, Noise 0%, angles 0°/90°/45°/135°, click '10.000'.", "S-Meter climbs to 2.828 past the red 2.00 line — impossible for hidden envelopes!", lambda: self._apply_preset(0, 90, 45, 135, 0, False, 10000)),
+                ExperimentTask("Task 2", "Test Einstein's Secret Envelope", "At the same optimal angles, pick 'Classical Hidden Variable' and measure 10,000.", "The curve turns into a red triangle and S stalls at 2.00!", lambda: self._apply_preset(0, 90, 45, 135, 0, True, 10000)),
+                ExperimentTask("Task 3", "When Does Noise Kill the Violation?", "In Quantum mode, raise Noise to 32% (threshold 29.3%) and measure 10,000.", "Entanglement gets foggy and S drops below 2.00!", lambda: self._apply_preset(0, 90, 45, 135, 32, False, 10000)),
+                ExperimentTask("Task 4", "What If All Angles Match?", "Set all angles to 0° (a=a'=b=b'=0°) and measure 2,000 pairs.", "Even 100% entangled pairs give S=2.00 if you measure along the same angle!", lambda: self._apply_preset(0, 0, 0, 0, 0, False, 2000)),
+            ]
+            self.guide.set_language(lang, "Table 2: Bell / CHSH Entanglement", GUIDE_HTML_EN, tasks)
+            self.ctrl_group.setTitle("Experiment Controls && Angles")
+            self.plot_group.setTitle("Correlation Curve: Quantum (Cyan) vs Classical (Red)")
+            self.rb_quantum.setText("Quantum Entangled (|Φ+⟩)")
+            self.rb_classical.setText("Classical Hidden Variable (Envelope)")
+            self.god_cb.setText("God Mode (Show entanglement wave link)")
+            self.btn_one.setText("1 Pair")
+            self.btn_reset.setText("Reset")
+            self.plot.setLabel("bottom", "Angle Diff |θA - θB| (°)")
+            self.plot.setLabel("left", "Correlation E")
+        else:
+            tasks = [
+                ExperimentTask("Görev 1", "2.00 Sınırını Geç! (Nobel Rekoru)", "Kuantum modda, Gürültü %0 ve açılar 0°, 90°, 45°, 135° iken '10.000' çift ölç.", "S-Metre 2.828'e çıkar ve kırmızı sınırı (2.00) aşar — hiçbir gizli zarf bunu başaramaz!", lambda: self._apply_preset(0, 90, 45, 135, 0, False, 10000)),
+                ExperimentTask("Görev 2", "Einstein'ın Gizli Zarfını Dene", "Aynı açılarda kaynağı 'Klasik Gizli Değişken (Zarf)' seç ve '10.000' çift ölç.", "Grafik kırmızı üçgene döner ve S puanı 2.00 duvarında takılıp kalır!", lambda: self._apply_preset(0, 90, 45, 135, 0, True, 10000)),
+                ExperimentTask("Görev 3", "Sis (Gürültü) Bağı Ne Zaman Bozar?", "Kuantum modda Gürültüyü %32'ye çıkar (sınır %29.3) ve '10.000' çift ölç.", "Ortam çok gürültülü olunca sihirli ikizlerin puanı 2.00'nin altına düşer!", lambda: self._apply_preset(0, 90, 45, 135, 32, False, 10000)),
+                ExperimentTask("Görev 4", "Aynı Açıdan Bakarsan Ne Olur?", "Tüm açıları 0° yap (a=a'=b=b'=0°) ve '1.000' çift ölç.", "İkizler %100 bağlı olsa bile aynı açıdan bakınca rekor görünmez (S=2.00). Doğru açı farkı şart!", lambda: self._apply_preset(0, 0, 0, 0, 0, False, 2000)),
+            ]
+            self.guide.set_language(lang, "Masa 2: Bell / CHSH Dolanıklık Deneyi", GUIDE_HTML, tasks)
+            self.ctrl_group.setTitle("Deney Kontrolleri && Ölçüm Açıları")
+            self.plot_group.setTitle("Korelasyon Eğrisi: Kuantum (Siyan) vs Klasik (Kırmızı)")
+            self.rb_quantum.setText("Kuantum Dolanık (|Φ+⟩)")
+            self.rb_classical.setText("Klasik Gizli Değişken (Zarf)")
+            self.god_cb.setText("Tanrı Modu (Dolanıklık dalga bağını göster)")
+            self.btn_one.setText("1 Çift")
+            self.btn_reset.setText("Sıfırla")
+            self.plot.setLabel("bottom", "Açı Farkı |θA - θB| (°)")
+            self.plot.setLabel("left", "Korelasyon E")
+        self._recompute()
 
     def apply_theme_mode(self, mode: str) -> None:
         self.guide.apply_theme_mode(mode)

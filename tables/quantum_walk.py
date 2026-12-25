@@ -20,12 +20,32 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from core.i18n import LANG_EN, LANG_TR, tr
 from core.quantum_math import (
     distribution_std,
     simulate_1d_random_and_quantum_walk,
     step_2d_maze_waves,
 )
 from ui.widgets import ExperimentGuidePanel, ExperimentTask, THEME_AERO, THEME_LIQUID
+
+
+GUIDE_HTML_EN = """
+<h3>Simple Story &amp; Everyday Example</h3>
+<p>
+A <b>blindfolded ant</b> flips a coin at every step and mostly wanders near home.
+</p>
+<p>
+A <b>magic quantum water wave</b> flows both left AND right at once — canceling in the middle
+and shooting forward at both edges much faster than the ant! Inside a <b>treasure maze</b>, it
+explores every corridor at once to highlight the goal (<b>H</b>).
+</p>
+
+<h3>Normal World vs. Quantum World</h3>
+<ul>
+  <li><span class="classical">Classical Bell Curve (Slow):</span> Spread grows only like <b>&radic;t</b>.</li>
+  <li><span class="quantum">Quantum Twin Peaks (Fast):</span> Interference spreads like <b>t</b>!</li>
+</ul>
+"""
 
 
 GUIDE_HTML = """
@@ -188,6 +208,7 @@ class QuantumWalkTable(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self._lang = LANG_EN
         self.walls, self.start_rc, self.goal_rc = _build_default_maze()
         self.maze_timer = QTimer(self)
         self.maze_timer.timeout.connect(self._step_maze)
@@ -266,7 +287,8 @@ class QuantumWalkTable(QWidget):
         lay.setContentsMargins(10, 10, 10, 10)
         lay.setSpacing(10)
 
-        plot_group = QGroupBox("Olasılık Dağılımı: Kuantum (Siyan) vs Klasik (Kırmızı)")
+        self.plot1d_group = QGroupBox("Olasılık Dağılımı: Kuantum (Siyan) vs Klasik (Kırmızı)")
+        plot_group = self.plot1d_group
         pl = QVBoxLayout(plot_group)
         self.plot_1d = pg.PlotWidget()
         self.plot_1d.setMinimumSize(220, 170)
@@ -282,7 +304,8 @@ class QuantumWalkTable(QWidget):
         pl.addWidget(self.plot_1d)
         lay.addWidget(plot_group, stretch=3)
 
-        ctrl = QGroupBox("Yürüyüş Kontrolleri")
+        self.ctrl1d_group = QGroupBox("Yürüyüş Kontrolleri")
+        ctrl = self.ctrl1d_group
         cl = QVBoxLayout(ctrl)
         row = QHBoxLayout()
         self.lbl_steps = QLabel("Adım Sayısı: 30")
@@ -317,7 +340,8 @@ class QuantumWalkTable(QWidget):
         self.maze_canvas = MazeHeatmapCanvas(self.walls, self.start_rc, self.goal_rc)
         lay.addWidget(self.maze_canvas, stretch=3)
 
-        ctrl = QGroupBox("Labirent Kontrolleri (B = Başlangıç, H = Hedef)")
+        self.maze_ctrl_group = QGroupBox("Labirent Kontrolleri (B = Başlangıç, H = Hedef)")
+        ctrl = self.maze_ctrl_group
         cl = QVBoxLayout(ctrl)
         btn_row = QHBoxLayout()
 
@@ -326,10 +350,12 @@ class QuantumWalkTable(QWidget):
         self.btn_maze_play.setProperty("accent", True)
         self.btn_maze_play.toggled.connect(self._toggle_maze_play)
 
-        btn_step = QPushButton("1 Adım İlerlet")
+        self.btn_maze_step = QPushButton("1 Adım İlerlet")
+        btn_step = self.btn_maze_step
         btn_step.clicked.connect(self._step_maze)
 
-        btn_reset = QPushButton("Labirenti Sıfırla")
+        self.btn_maze_reset = QPushButton("Labirenti Sıfırla")
+        btn_reset = self.btn_maze_reset
         btn_reset.setProperty("danger", True)
         btn_reset.clicked.connect(self._reset_and_refresh_maze)
 
@@ -433,3 +459,38 @@ class QuantumWalkTable(QWidget):
             self.plot_1d.getAxis("left").setTextPen("#bae6fd")
             self.lbl_1d_stats.setStyleSheet("color: #6ee7b7; font-weight: 700; font-size: 12px;")
             self.lbl_maze_stats.setStyleSheet("color: #e2e8f0; font-weight: 600; font-size: 12px;")
+
+    def set_language(self, lang: str) -> None:
+        self._lang = lang
+        if lang == LANG_EN:
+            tasks = [
+                ExperimentTask("Task 1", "Ant vs Magic Wave (1D)", "Set Steps to 45 and choose 'Hadamard (Balanced)'.", "The ant (red) stays near 0 while the quantum wave (cyan) shoots to both edges!", lambda: self._apply_1d_preset(45, 0)),
+                ExperimentTask("Task 2", "One-Sided Quantum Coin", "Pick 'Hadamard (Asymmetric)' and see which way the peak tilts.", "Starting phase pushes interference toward one side — phase steers direction!", lambda: self._apply_1d_preset(40, 2)),
+                ExperimentTask("Task 3", "Treasure Maze Race (2D)", "Switch to '2D Maze' and press Play.", "The cyan quantum wave fills corridors at once and lights up the goal (H)!", self._apply_maze_play),
+            ]
+            self.guide.set_language(lang, "Table 4: Quantum Walk & Maze", GUIDE_HTML_EN, tasks)
+            self.tabs.setTabText(0, "1D Quantum vs Classical Walk")
+            self.tabs.setTabText(1, "2D Maze Wave Propagation")
+            self.plot1d_group.setTitle("Probability: Quantum (Cyan) vs Classical (Red)")
+            self.ctrl1d_group.setTitle("Walk Controls")
+            self.maze_ctrl_group.setTitle("Maze Controls (Start → Goal H)")
+            self.btn_maze_play.setText("Pause" if self.maze_timer.isActive() else "Play")
+            self.btn_maze_step.setText("Step +1")
+            self.btn_maze_reset.setText("Reset Maze")
+        else:
+            tasks = [
+                ExperimentTask("Görev 1", "Karınca vs Sihirli Dalga (1D)", "Adım Sayısını 45 yap ve 'Hadamard (Dengeli)' para seç.", "Karınca (kırmızı) ortada kalırken sihirli dalga (mavi) iki uca hızla fırlar!", lambda: self._apply_1d_preset(45, 0)),
+                ExperimentTask("Görev 2", "Tek Yöne Kayan Sihirli Para", "Para tipini 'Hadamard (Asimetrik)' seç ve tepenin nereye kaydığına bak.", "Başlangıç ritmi tek yönlü olduğu için dalga hep o tarafa yığılır — faz yönü bile seçer!", lambda: self._apply_1d_preset(40, 2)),
+                ExperimentTask("Görev 3", "Hazine Labirentinde Yarış (2D)", "'2D Labirent' sekmesine geçip 'Oynat' butonuna bas.", "Sağdaki mavi dalga koridorlara aynı anda yayılıp hedefi (H) aydınlatır!", self._apply_maze_play),
+            ]
+            self.guide.set_language(lang, "Masa 4: Kuantum Yürüyüşü & Labirent", GUIDE_HTML, tasks)
+            self.tabs.setTabText(0, "1D Kuantum vs Klasik Yürüyüş")
+            self.tabs.setTabText(1, "2D Labirent Dalga Çözülüşü")
+            self.plot1d_group.setTitle("Olasılık Dağılımı: Kuantum (Siyan) vs Klasik (Kırmızı)")
+            self.ctrl1d_group.setTitle("Yürüyüş Kontrolleri")
+            self.maze_ctrl_group.setTitle("Labirent Kontrolleri (B = Başlangıç, H = Hedef)")
+            self.btn_maze_play.setText("Duraklat" if self.maze_timer.isActive() else "Oynat")
+            self.btn_maze_step.setText("1 Adım İlerlet")
+            self.btn_maze_reset.setText("Labirenti Sıfırla")
+        self._recompute_1d()
+        self._refresh_maze_ui()

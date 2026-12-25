@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from core.i18n import LANG_EN, LANG_TR, tr
 from core.quantum_math import (
     TeleportationResult,
     bloch_vector,
@@ -37,6 +38,26 @@ from core.quantum_math import (
     simulate_teleportation,
 )
 from ui.widgets import ExperimentGuidePanel, ExperimentTask, THEME_AERO, THEME_LIQUID
+
+
+GUIDE_HTML_EN = """
+<h3>Simple Story &amp; Everyday Example</h3>
+<p>
+<b>1) Quantum Teleportation (Cookie Recipe!):</b> We don't teleport objects — we teleport a <i>secret recipe</i>!
+Alice can't copy her qubit; measuring it destroys her copy. Using a shared <b>magic twin pair (entanglement)</b>
+and <b>2 short phone bits</b>, Bob rebuilds the exact same qubit with <b>100% Fidelity!</b>
+</p>
+<p>
+<b>2) Quantum Eraser (Erasing a Pencil Note):</b> Write down which door the photon took and the wave game stops.
+Erase that note completely and sort into <i>R0</i> &amp; <i>R1</i> groups — the interference ripples magically return!
+</p>
+
+<h3>Normal World vs. Quantum World</h3>
+<ul>
+  <li><span class="classical">No Faster-Than-Light Messaging!</span> Before the 2 classical bits arrive, Bob sees only random noise (50%).</li>
+  <li><span class="quantum">Fidelity = 100%:</span> Once Bob applies the right <b>X / Z</b> gate, his qubit matches Alice's original!</li>
+</ul>
+"""
 
 
 GUIDE_HTML = """
@@ -297,6 +318,7 @@ class TeleportationEraserTable(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self._lang = LANG_EN
         self.rng = np.random.default_rng()
         self.current_step = 4
         self.forced_bits: tuple[int, int] | None = None
@@ -398,7 +420,8 @@ class TeleportationEraserTable(QWidget):
         self.tp_canvas = TeleportationCanvas()
         lay.addWidget(self.tp_canvas, stretch=3)
 
-        ctrl = QGroupBox("Işınlama Kontrolleri (Alice → Bob)")
+        self.tp_ctrl_group = QGroupBox("Işınlama Kontrolleri (Alice → Bob)")
+        ctrl = self.tp_ctrl_group
         cl = QVBoxLayout(ctrl)
         cl.setSpacing(8)
 
@@ -441,14 +464,17 @@ class TeleportationEraserTable(QWidget):
         cl.addLayout(row2)
 
         btn_row = QHBoxLayout()
-        btn_run = QPushButton("Yeni Işınlama Yap")
+        self.btn_tp_run = QPushButton("Yeni Işınlama Yap")
+        btn_run = self.btn_tp_run
         btn_run.setProperty("accent", True)
         btn_run.clicked.connect(self._run_new_teleport)
 
-        btn_prev = QPushButton("◄ Önceki")
+        self.btn_tp_prev = QPushButton("◄ Önceki")
+        btn_prev = self.btn_tp_prev
         btn_prev.clicked.connect(lambda: self.sl_step.setValue(max(0, self.sl_step.value() - 1)))
 
-        btn_next = QPushButton("Sonraki ►")
+        self.btn_tp_next = QPushButton("Sonraki ►")
+        btn_next = self.btn_tp_next
         btn_next.clicked.connect(lambda: self.sl_step.setValue(min(4, self.sl_step.value() + 1)))
 
         for b in (btn_run, btn_prev, btn_next):
@@ -469,7 +495,8 @@ class TeleportationEraserTable(QWidget):
         lay.setContentsMargins(10, 10, 10, 10)
         lay.setSpacing(10)
 
-        plot_group = QGroupBox("Kuantum Silici: Girişim Deseni (Faz φ'ye Göre)")
+        self.er_plot_group = QGroupBox("Kuantum Silici: Girişim Deseni (Faz φ'ye Göre)")
+        plot_group = self.er_plot_group
         pl = QVBoxLayout(plot_group)
 
         self.er_plot = pg.PlotWidget()
@@ -493,7 +520,8 @@ class TeleportationEraserTable(QWidget):
         pl.addWidget(self.er_plot)
         lay.addWidget(plot_group, stretch=3)
 
-        ctrl = QGroupBox("Yol Bilgisi ve Silici Kontrolleri")
+        self.er_ctrl_group = QGroupBox("Yol Bilgisi ve Silici Kontrolleri")
+        ctrl = self.er_ctrl_group
         cl = QVBoxLayout(ctrl)
         cl.setSpacing(8)
 
@@ -592,7 +620,12 @@ class TeleportationEraserTable(QWidget):
 
     def _update_tp_live_note(self) -> None:
         r = self.last_res
-        if self.current_step < 4:
+        if self._lang == LANG_EN:
+            if self.current_step < 4:
+                txt = f"<b>Step {self.current_step}/4:</b> Bob hasn't received Alice's 2 phone bits yet! Overlap is only <b>{r.fidelity_before*100:.1f}%</b> (no FTL signaling!)."
+            else:
+                txt = f"<b>Recipe Delivered!</b> Alice sent <b>({r.m0}, {r.m1})</b>; Bob applied <b>{r.correction_label}</b>. Fidelity: <b>{r.fidelity_after*100:.1f}%</b>!"
+        elif self.current_step < 4:
             txt = (
                 f"<b>Adım {self.current_step}/4:</b> Bob henüz Alice'in 2 telefon mesajını almadı! "
                 f"Önceki hali sadece karışık tahmin — hedefe benzerlik oranı <b>%{r.fidelity_before*100:.1f}</b> "
@@ -667,3 +700,46 @@ class TeleportationEraserTable(QWidget):
             self.er_plot.getAxis("left").setTextPen("#bae6fd")
             self.lbl_tp_summary.setStyleSheet("color: #6ee7b7; font-weight: 700; font-size: 12px;")
             self.lbl_er_stats.setStyleSheet("color: #e2e8f0; font-weight: 600; font-size: 12px;")
+
+    def set_language(self, lang: str) -> None:
+        self._lang = lang
+        if lang == LANG_EN:
+            tasks = [
+                ExperimentTask("Task 1", "Teleport the Cookie Recipe (100%)", "Set θ=60°, φ=45°, Noise=0% and click 'New Teleport'.", "Even with random Alice bits, Bob applies X/Z and gets 100% Fidelity!", lambda: self._apply_tp_preset(60, 45, 0, 4)),
+                ExperimentTask("Task 2", "Peek Before the Message Arrives!", "Move step slider to 3/4 (before correction) and check Bob's Bloch ball.", "Without the 2 classical bits, Bob's arrow collapses to random noise (50%)!", lambda: self._apply_tp_preset(20, 0, 0, 3)),
+                ExperimentTask("Task 3", "Noisy Teleportation Channel", "Raise channel noise to 40% and check Fidelity at step 4.", "Noisy entanglement lowers Bob's recipe accuracy!", lambda: self._apply_tp_preset(60, 45, 40, 4)),
+                ExperimentTask("Task 4", "Erase Path Info, Waves Return!", "Open 'Quantum Eraser' tab; toggle 'Path Known' vs 'Eraser On'.", "Total D1 stays flat 50%, yet R0 & R1 subsets reveal crisp opposite waves!", self._apply_eraser_demo),
+            ]
+            self.guide.set_language(lang, "Table 3: Teleportation & Eraser", GUIDE_HTML_EN, tasks)
+            self.tabs.setTabText(0, "Quantum Teleportation")
+            self.tabs.setTabText(1, "Delayed-Choice Eraser")
+            self.tp_ctrl_group.setTitle("Teleportation Controls (Alice → Bob)")
+            self.btn_tp_run.setText("New Teleport")
+            self.btn_tp_prev.setText("◄ Prev")
+            self.btn_tp_next.setText("Next ►")
+            self.er_plot_group.setTitle("Quantum Eraser: Interference Pattern (vs Phase φ)")
+            self.er_ctrl_group.setTitle("Which-Path & Eraser Controls")
+            self.rb_er_wp.setText("Which-Path Known (No Interference)")
+            self.rb_er_erased.setText("Eraser On (Diagonal Basis — Fringes Return!)")
+            self.rb_er_none.setText("No Marker (Pure Wave)")
+        else:
+            tasks = [
+                ExperimentTask("Görev 1", "Gizli Kurabiye Tarifini Işınla (%100)", "θ=60°, φ=45° ve Gürültü=%0 iken 'Yeni Işınlama Yap' butonuna bas.", "Alice rastgele 2 sayı bulsa bile Bob doğru düzeltme düğmesine basınca tarifi %100 aynı şekilde yakalar!", lambda: self._apply_tp_preset(60, 45, 0, 4)),
+                ExperimentTask("Görev 2", "Telefon Mesajı Gelmeden Bak!", "Adım sürgüsünü Adım 3'e (düzeltme öncesi) getir ve Bob'un pusula topuna bak.", "Mesaj gelmeden Bob'un oku merkeze çöker (karışık çorba)! Bu yüzden ışıktan hızlı mesaj gönderilemez.", lambda: self._apply_tp_preset(20, 0, 0, 3)),
+                ExperimentTask("Görev 3", "Gürültülü Hatta Işınlama", "Kanal gürültüsünü %40'a çıkar ve Adım 4'teki Sadakat (%) puanına bak.", "Sihirli bağ cızırdadığı için Bob'un kurabiyesi orijinalinden biraz farklı çıkar; doğruluk puanı düşer.", lambda: self._apply_tp_preset(60, 45, 40, 4)),
+                ExperimentTask("Görev 4", "Silgiyle Sırrı Sil, Dalga Geri Gelsin!", "'Kuantum Silici' sekmesine geç; önce 'Yol Bilgisi Açık', sonra 'Silici Açık' seç.", "Sarı toplam çizgi düz %50 kalsa da mavi (R0) ve mor (R1) gruplarda dalga tepeleri sihir gibi geri doğar!", self._apply_eraser_demo),
+            ]
+            self.guide.set_language(lang, "Masa 3: Kuantum Işınlama & Silici", GUIDE_HTML, tasks)
+            self.tabs.setTabText(0, "Kuantum Işınlama Protokolü")
+            self.tabs.setTabText(1, "Gecikmeli Seçim Kuantum Silici")
+            self.tp_ctrl_group.setTitle("Işınlama Kontrolleri (Alice → Bob)")
+            self.btn_tp_run.setText("Yeni Işınlama Yap")
+            self.btn_tp_prev.setText("◄ Önceki")
+            self.btn_tp_next.setText("Sonraki ►")
+            self.er_plot_group.setTitle("Kuantum Silici: Girişim Deseni (Faz φ'ye Göre)")
+            self.er_ctrl_group.setTitle("Yol Bilgisi ve Silici Kontrolleri")
+            self.rb_er_wp.setText("Yol Bilgisi Açık (Ölçüm Var — Girişim Yok)")
+            self.rb_er_erased.setText("Silici Açık (Diyagonal Baz — Girişim Geri Gelir!)")
+            self.rb_er_none.setText("İşaretleyici Yok (Saf Dalga)")
+        self._recompute_teleport()
+        self._recompute_eraser()

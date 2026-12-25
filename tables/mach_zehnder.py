@@ -21,8 +21,39 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from core.i18n import LANG_EN, LANG_TR, tr
 from core.quantum_math import MachZehnderResult, sample_outcomes, simulate_mach_zehnder
 from ui.widgets import ExperimentGuidePanel, ExperimentTask, THEME_AERO, THEME_LIQUID
+
+
+GUIDE_HTML_EN = """
+<h3>Simple Story &amp; Everyday Example</h3>
+<p>
+Think of <b>two water ripples in a pool</b>: when two wave crests meet, the wave grows taller;
+when a crest meets a trough, the water becomes flat! A single photon hits the half-mirror (BS1)
+and travels down <b>both paths at once</b> like a ripple, then meets itself at BS2:
+<b>D1 always lights up (100%), D2 stays dark (0%).</b>
+</p>
+<p>
+Now put a <b>super-sensitive balloon / bomb</b> in the lower arm that explodes if even one photon
+touches it! Even if the photon goes through the upper arm, the lower arm being blocked ruins the
+wave game, so the normally dark <b>D2 detector</b> can fire!
+<span class="highlight">Whenever D2 clicks, the bomb didn't explode — yet you proved it's there!</span>
+</p>
+
+<h3>Normal World vs. Quantum World</h3>
+<ul>
+  <li><span class="classical">Normal Marble (50% / 50%):</span> A marble takes only one path and splits 50–50 at the exit.</li>
+  <li><span class="quantum">Quantum Photon (100% D1, 0% D2):</span> Wave interference steers all light to one door at 0°!</li>
+</ul>
+
+<h3>What Can You Try?</h3>
+<ul>
+  <li><b>Phase (&phi;):</b> Slide from 0° to 180° and watch all light flip from D1 to D2.</li>
+  <li><b>God Mode:</b> Like x-ray glasses, peek at both wave arms and their phase colors live.</li>
+  <li><b>Noise:</b> Turn up environmental noise to erase interference back to classical 50–50!</li>
+</ul>
+"""
 
 
 GUIDE_HTML = """
@@ -364,6 +395,7 @@ class MachZehnderTable(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self._lang = LANG_EN
         self.rng = np.random.default_rng()
         self.counts = np.array([0, 0, 0], dtype=np.int64)  # D1, D2, Bomb
 
@@ -447,7 +479,8 @@ class MachZehnderTable(QWidget):
         right_layout.addLayout(bottom_row, stretch=2)
 
         # Controls Group
-        ctrl_group = QGroupBox("Deney Kontrolleri")
+        self.ctrl_group = QGroupBox("Deney Kontrolleri")
+        ctrl_group = self.ctrl_group
         ctrl_layout = QVBoxLayout(ctrl_group)
         ctrl_layout.setSpacing(8)
 
@@ -530,7 +563,8 @@ class MachZehnderTable(QWidget):
         bottom_row.addWidget(ctrl_group, stretch=1)
 
         # Histogram Group
-        hist_group = QGroupBox("Dedektör Sayımları (Gerçek Ölçüm İstatistiği)")
+        self.hist_group = QGroupBox("Dedektör Sayımları (Gerçek Ölçüm İstatistiği)")
+        hist_group = self.hist_group
         hist_layout = QVBoxLayout(hist_group)
 
         self.stats_label = QLabel("Toplam Foton: 0 | D1: 0 | D2: 0 | Patlama: 0")
@@ -601,9 +635,9 @@ class MachZehnderTable(QWidget):
         noise = self.noise_slider.value() / 100.0
         bomb_mode = self._current_bomb_mode()
 
-        self.phi_label.setText(f"Üst Kol Faz Kaydırıcı (φ): {phi:.0f}°")
-        self.bs1_label.setText(f"BS1 Yarı-Ayna Oranı: %{int(bs1_r * 100)}")
-        self.noise_label.setText(f"Ortam Gürültüsü (Faz Bozulması): %{int(noise * 100)}")
+        self.phi_label.setText(tr(self._lang, f"Upper Arm Phase Shifter (φ): {phi:.0f}°", f"Üst Kol Faz Kaydırıcı (φ): {phi:.0f}°"))
+        self.bs1_label.setText(tr(self._lang, f"BS1 Half-Mirror Ratio: {int(bs1_r * 100)}%", f"BS1 Yarı-Ayna Oranı: %{int(bs1_r * 100)}"))
+        self.noise_label.setText(tr(self._lang, f"Environment Noise (Dephasing): {int(noise * 100)}%", f"Ortam Gürültüsü (Faz Bozulması): %{int(noise * 100)}"))
 
         res = simulate_mach_zehnder(
             phi_deg=phi,
@@ -625,7 +659,28 @@ class MachZehnderTable(QWidget):
         bomb_mode: str,
         noise: float,
     ) -> None:
-        if bomb_mode == "active":
+        if self._lang == LANG_EN:
+            if bomb_mode == "active":
+                text = (
+                    f"<b>Active Bomb Armed!</b> The lower arm carries a {res.p_lower_arm * 100:.1f}% risk "
+                    f"of exploding the bomb. Because interference is broken, "
+                    f"<b>D2 clicks {res.p_d2 * 100:.1f}%</b> of the time! "
+                    f"<i>Every D2 click proves the bomb is there without touching it!</i>"
+                )
+            elif bomb_mode == "dud":
+                text = "<b>Dud Bomb:</b> It cannot absorb light, so the quantum wave passes untouched and interference continues."
+            elif noise > 0.65:
+                text = (
+                    f"<b>High Noise ({int(noise*100)}%):</b> Environment shakes up the wave rhythm! "
+                    f"Detectors fall back toward classical <b>{res.p_d1*100:.1f}% / {res.p_d2*100:.1f}%</b>."
+                )
+            elif abs(phi) < 10 or abs(phi - 360) < 10:
+                text = f"<b>Crest + Crest (φ={phi:.0f}°):</b> Waves boost D1 and cancel D2! (D1: <b>{res.p_d1*100:.1f}%</b>, D2: <b>{res.p_d2*100:.1f}%</b>)"
+            elif abs(phi - 180) < 10:
+                text = f"<b>Flipped Rhythm (φ={phi:.0f}°):</b> Upper wave shifted 180° — all light now goes to D2! (D1: <b>{res.p_d1*100:.1f}%</b>, D2: <b>{res.p_d2*100:.1f}%</b>)"
+            else:
+                text = f"<b>Partial Phase (φ={phi:.0f}°):</b> Waves partly interfere (D1: <b>{res.p_d1*100:.1f}%</b>, D2: <b>{res.p_d2*100:.1f}%</b>). Try 0° and 180°!"
+        elif bomb_mode == "active":
             text = (
                 f"<b>Aktif Bomba Açık!</b> Alt kola giden %{res.p_lower_arm * 100:.1f} şans "
                 f"bombayı patlatabilir. Ama üst yoldan giden dalga artık yarışamadığı için "
@@ -695,8 +750,11 @@ class MachZehnderTable(QWidget):
 
         self.bar_item.setOpts(height=pcts)
         self.stats_label.setText(
-            f"Toplam Foton: {total:,}  |  D1: {self.counts[0]:,}  |  "
-            f"D2: {self.counts[1]:,}  |  Bomba Patladı: {self.counts[2]:,}"
+            tr(
+                self._lang,
+                f"Total Photons: {total:,}  |  D1: {self.counts[0]:,}  |  D2: {self.counts[1]:,}  |  Bomb: {self.counts[2]:,}",
+                f"Toplam Foton: {total:,}  |  D1: {self.counts[0]:,}  |  D2: {self.counts[1]:,}  |  Bomba Patladı: {self.counts[2]:,}",
+            )
         )
 
     def _toggle_stream(self, checked: bool) -> None:
@@ -713,6 +771,49 @@ class MachZehnderTable(QWidget):
 
     def _on_anim_tick(self) -> None:
         self.canvas.advance_animation()
+
+    def set_language(self, lang: str) -> None:
+        self._lang = lang
+        if lang == LANG_EN:
+            tasks = [
+                ExperimentTask("Task 1", "Steer a Single Photon (0° → 180°)", "Set lower arm Empty, noise 0%. Try φ=0° then 180° and fire 100 photons.", "At 0° all photons hit D1 (100%). At 180° all flip to D2 — waves swap doors!", lambda: self._apply_preset(180, 50, 0, "none", 100)),
+                ExperimentTask("Task 2", "Find the Bomb Without Touching It!", "Set φ=0°, lower arm 'Active Bomb', and click '100'.", "Normally dark D2 now fires 25% of the time — proving the bomb exists safely!", lambda: self._apply_preset(0, 50, 0, "active", 100)),
+                ExperimentTask("Task 3", "Lower the Explosion Risk", "With Active Bomb on, drop BS1 ratio from 50% to 10% and fire 100 photons.", "Explosion chance drops from 50% to 10% while D2 still catches the bomb!", lambda: self._apply_preset(0, 10, 0, "active", 100)),
+                ExperimentTask("Task 4", "How Noise Breaks the Wave", "Set lower arm Empty, BS1=50%, φ=0°, and raise Noise to 100%.", "Lost rhythm destroys interference and results drop to classical 50–50!", lambda: self._apply_preset(0, 50, 100, "none", 200)),
+            ]
+            self.guide.set_language(lang, "Table 1: Mach–Zehnder & Bomb Test", GUIDE_HTML_EN, tasks)
+            self.ctrl_group.setTitle("Experiment Controls")
+            self.hist_group.setTitle("Detector Counts (Live Statistics)")
+            self.rb_none.setText("Empty")
+            self.rb_active.setText("Active Bomb")
+            self.rb_dud.setText("Dud Bomb")
+            self.god_cb.setText("God Mode (Show wave & phase in arms)")
+            self.btn_fire1.setText("1 Photon")
+            self.btn_stream.setText("Stop" if self.stream_timer.isActive() else "Stream")
+            self.btn_reset.setText("Reset")
+            self.plot.setLabel("left", "Rate (%)")
+            self.plot.getAxis("bottom").setTicks([[(0, "D1"), (1, "D2"), (2, "Bomb Exploded")]])
+        else:
+            tasks = [
+                ExperimentTask("Görev 1", "Tek Işık Tanesini Yönlendir (0° → 180°)", "Alt kolu Boş, gürültüyü %0 yap. Fazı önce 0°, sonra 180° yapıp 100 foton at.", "0°'de tüm ışıklar D1 lambasına (%100) gider. 180°'de D1 söner, hepsi D2'ye akar — dalgalar yer değiştirir!", lambda: self._apply_preset(180, 50, 0, "none", 100)),
+                ExperimentTask("Görev 2", "Balona/Bombaya Dokunmadan Onu Bul!", "Fazı 0° yap, Alt Kolu 'Aktif Bomba' seç ve '100' butonuna bas.", "Normalde %0 yanan D2 lambası %25 ihtimalle yanıyor! D2 yanınca bombaya hiç dokunmadan orada olduğunu kanıtladın.", lambda: self._apply_preset(0, 50, 0, "active", 100)),
+                ExperimentTask("Görev 3", "Patlama Şansını İyice Azalt", "Aktif Bomba açıkken BS1 Yarı-Ayna Oranını %50'den %10'a indir ve 100 foton at.", "Alt kola giden ışık azaldığı için patlama riski %50'den %10'a iner ama D2 yine bombayı yakalar!", lambda: self._apply_preset(0, 10, 0, "active", 100)),
+                ExperimentTask("Görev 4", "Gürültü Dalga Oyununu Nasıl Bozar?", "Alt kolu Boş, BS1'i %50, Fazı 0° yap. Ortam Gürültüsünü %100'e çıkar.", "Ritim bozulunca D1'deki %100 büyüsü söner ve sonuç normal misket gibi %50–%50 olur!", lambda: self._apply_preset(0, 50, 100, "none", 200)),
+            ]
+            self.guide.set_language(lang, "Masa 1: Mach–Zehnder & Bomba Testi", GUIDE_HTML, tasks)
+            self.ctrl_group.setTitle("Deney Kontrolleri")
+            self.hist_group.setTitle("Dedektör Sayımları (Gerçek Ölçüm İstatistiği)")
+            self.rb_none.setText("Boş")
+            self.rb_active.setText("Aktif Bomba")
+            self.rb_dud.setText("Bozuk Bomba")
+            self.god_cb.setText("Tanrı Modu (Kollardaki dalga ve fazı göster)")
+            self.btn_fire1.setText("1 Foton")
+            self.btn_stream.setText("Durdur" if self.stream_timer.isActive() else "Akış")
+            self.btn_reset.setText("Sıfırla")
+            self.plot.setLabel("left", "Oran (%)")
+            self.plot.getAxis("bottom").setTicks([[(0, "D1"), (1, "D2"), (2, "Bomba Patladı")]])
+        self._recompute()
+        self._refresh_histogram()
 
     def apply_theme_mode(self, mode: str) -> None:
         self.guide.apply_theme_mode(mode)
