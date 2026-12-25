@@ -26,9 +26,13 @@ Kuantum Laboratuvarı; `NumPy` statevector ve yoğunluk matrisi motoru üzerine 
 | :---: | :---: |
 | ![Masa 1 Bomba Testi](docs/screenshots/masa1-bomba-testi.png) | ![Masa 2 Bell CHSH](docs/screenshots/masa2-bell-chsh.png) |
 
-| Masa 3: Kuantum Işınlama (`F = %100`) | Kuantum Sözlüğü (39 Kavram) |
+| Masa 3: Kuantum Işınlama (`F = %100`) | Masa 4: Kuantum Yürüyüşü (1D & 2D Labirent) |
 | :---: | :---: |
-| ![Masa 3 Işınlama](docs/screenshots/masa3-isinlama.png) | ![Kuantum Sözlüğü](docs/screenshots/sozluk.png) |
+| ![Masa 3 Işınlama](docs/screenshots/masa3-isinlama.png) | ![Masa 4 Kuantum Yürüyüşü](docs/screenshots/masa4-quantum-walk.png) |
+
+| Masa 5: Kübit Benchmark (`2ⁿ` Duvarı) | Kuantum Sözlüğü (39 Kavram) |
+| :---: | :---: |
+| ![Masa 5 Kübit Benchmark](docs/screenshots/masa5-qubit-benchmark.png) | ![Kuantum Sözlüğü](docs/screenshots/sozluk.png) |
 
 ---
 

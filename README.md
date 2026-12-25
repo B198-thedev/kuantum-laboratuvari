@@ -26,9 +26,13 @@ Quantum Lab is an open-source, offline desktop simulator built with Python (`PyS
 | :---: | :---: |
 | ![Table 1 Bomb Test](docs/screenshots/masa1-bomba-testi.png) | ![Table 2 Bell CHSH](docs/screenshots/masa2-bell-chsh.png) |
 
-| Table 3: Quantum Teleportation (`F = 100%`) | Quantum Glossary (39 Concepts) |
+| Table 3: Quantum Teleportation (`F = 100%`) | Table 4: Quantum Walk (1D & 2D Maze) |
 | :---: | :---: |
-| ![Table 3 Teleportation](docs/screenshots/masa3-isinlama.png) | ![Quantum Glossary](docs/screenshots/sozluk.png) |
+| ![Table 3 Teleportation](docs/screenshots/masa3-isinlama.png) | ![Table 4 Quantum Walk](docs/screenshots/masa4-quantum-walk.png) |
+
+| Table 5: Qubit Benchmark (`2ⁿ` Wall) | Quantum Glossary (39 Concepts) |
+| :---: | :---: |
+| ![Table 5 Qubit Benchmark](docs/screenshots/masa5-qubit-benchmark.png) | ![Quantum Glossary](docs/screenshots/sozluk.png) |
 
 ---
 
