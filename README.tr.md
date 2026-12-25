@@ -38,7 +38,7 @@ Kuantum Laboratuvarı; `NumPy` statevector ve yoğunluk matrisi motoru üzerine 
 2. **Masa 2 — Bell / CHSH Dolanıklık Deneyi** (`S ≤ 2.00` klasik sınır vs `S = 2.828` kuantum rekoru, 2022 Nobel Fizik Ödülü).
 3. **Masa 3 — Kuantum Işınlama & Gecikmeli Seçim Kuantum Silicisi** (3-kübit devre, `F = %100` sadakat, Bloch küreleri, `R0/R1` girişim geri dönüşü).
 4. **Masa 4 — Kuantum Yürüyüşü & 2D Labirent Dalga Çözülüşü** (1D ikiz tepe hızlanması ve 2D labirent ısı haritası yarışı).
-5. **Masa 5 — CPU vs. RTX 3060 Kübit Ölçek Testi** (canlı `NumPy complex128` hız ölçümü ve `2ⁿ × 16 Byte` üstel bellek duvarı).
+5. **Masa 5 — Kübit Benchmark** (canlı `NumPy complex128` hız ölçümü ve `2ⁿ × 16 Byte` üstel bellek duvarı).
 6. **Kuantum Sözlüğü (39 Kavram)** — Aranabilir, kategori filtreli, Türkçe & İngilizce destekli başlangıç rehberi.
 
 ---

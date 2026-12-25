@@ -340,11 +340,11 @@ GLOSSARY_TERMS: list[GlossaryTerm] = [
         category="Donanım & Deney Araçları",
         one_liner="Her yeni kübit eklendiğinde normal bilgisayarda gereken hafızanın 2 katına çıkmasıdır.",
         explanation=(
-            "10 kübit sadece 16 KB ister ama 29 kübit 8 GB (RTX 3060 sınırı), 35 kübit ise 549 GB bellek ister. "
+            "10 kübit sadece 16 KB ister ama 29 kübit 8 GB (12 GB GPU sınırı), 35 kübit ise 549 GB bellek ister. "
             "Ev bilgisayarlarının dev kuantum devrelerini taklit edememesinin sebebi bu dev artıştır."
         ),
         example="Satranç tahtasının ilk karesine 1 buğday, ikincisine 2, üçüncüsüne 4 koyup hep ikiye katlamak gibi: Bir anda dağlar kadar olur!",
-        where_in_lab="Masa 5 (CPU vs RTX 3060 Ölçek Testi).",
+        where_in_lab="Masa 5 (Kübit Benchmark).",
     ),
     # --- 26..39 Brand-New Elementary-School-Friendly Concepts ---
     GlossaryTerm(
@@ -561,7 +561,7 @@ TERM_EN_DATA: dict[str, tuple[str, str, str]] = {
     "Quantum Eraser": ("Erasing which-path information so interference patterns reappear in subsets.", "Total D1 stays flat at 50%, yet R0 and R1 coincidence subsets recover crisp waves.", "Table 3 Eraser tab."),
     "Fidelity": ("Accuracy score (0%–100%) measuring how close Bob's qubit is to Alice's original.", "Noise or missing classical bits lowers Fidelity below 100%.", "Table 3 Bloch spheres & summary."),
     "Bloch Sphere": ("A 3D globe map showing every pure or mixed state of a single qubit.", "North pole is |0⟩, south pole is |1⟩, equator is 50–50 superposition with phase.", "Table 3 mini Bloch spheres."),
-    "Exponential Memory Wall": ("Every added qubit doubles the RAM/VRAM needed on a classical computer.", "29 qubits fill ~8 GB (RTX 3060 limit); 35 qubits need 549 GB!", "Table 5 scaling chart."),
+    "Exponential Memory Wall": ("Every added qubit doubles the RAM/VRAM needed on a classical computer.", "29 qubits fill ~8 GB (12 GB GPU limit); 35 qubits need 549 GB!", "Table 5 Qubit Benchmark."),
     "Photon": ("The tiniest indivisible packet of light energy.", "Even single photons fired one by one interfere with themselves like ripples.", "Table 1 photon source."),
     "Classical Bit": ("Standard computer unit: strictly 0 (off) or 1 (on).", "Unlike a qubit, it cannot sit in a superposition of both.", "Table 3 classical bits (m0, m1)."),
     "Wave-Particle Duality": ("Quantum objects travel as waves and arrive as localized particles.", "God Mode shows the wave; detector clicks show the particle.", "Table 1."),

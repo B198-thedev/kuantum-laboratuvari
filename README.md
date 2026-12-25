@@ -43,8 +43,8 @@ Quantum Lab is an open-source, offline desktop simulator built with Python (`PyS
    - Erase which-path info to watch interference fringes return in `R0` / `R1` coincidence subsets while total `D1` stays flat at `50%`.
 4. **Table 4 — Quantum Walk (1D) & Maze Wave Propagation (2D)**
    - Compare classical random walk (`σ ∝ √t`) vs. quantum walk (`σ ∝ t`, >3× faster spread) and race them side-by-side inside a 2D maze heatmap.
-5. **Table 5 — CPU vs. RTX 3060 Qubit Scaling Benchmark**
-   - Live `NumPy complex128` gate-timing benchmark on your own CPU plus a log-scale `2ⁿ × 16 Byte` memory wall chart comparing RTX 3060 (`12 GB VRAM`) and your PC's RAM.
+5. **Table 5 — Qubit Benchmark**
+   - Live `NumPy complex128` gate-timing benchmark on your own CPU plus a log-scale `2ⁿ × 16 Byte` memory wall chart comparing a `12 GB GPU` reference line and your PC's RAM.
 6. **Quantum Glossary (39 Concepts)**
    - Searchable, category-filtered beginner guide available in both **English** and **Turkish**.
 
@@ -96,7 +96,7 @@ powershell -ExecutionPolicy Bypass -File .\build_exe.ps1
 │   ├── bell_chsh.py             # Table 2: Bell / CHSH Entanglement
 │   ├── teleportation_eraser.py  # Table 3: Teleportation & Quantum Eraser
 │   ├── quantum_walk.py          # Table 4: 1D/2D Quantum Walk & Maze
-│   ├── benchmark.py             # Table 5: CPU vs RTX 3060 Scaling
+│   ├── benchmark.py             # Table 5: Qubit Benchmark
 │   └── glossary.py              # 39-Concept Bilingual Quantum Glossary
 ├── ui/
 │   └── widgets.py               # Liquid Glass & Frutiger Aero theme + transitions

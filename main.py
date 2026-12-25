@@ -380,7 +380,7 @@ class LabHubPage(QWidget):
             ),
             (
                 5,
-                "Masa 5: CPU vs RTX 3060 Ölçek Testi",
+                "Masa 5: Kübit Benchmark",
                 "Satranç tahtasındaki buğday katlama gibi büyüyen 2ⁿ bellek duvarı ve canlı hız testi.",
                 "AKTİF",
                 "#10b981",
@@ -408,7 +408,7 @@ class LabHubPage(QWidget):
                 ("Table 2: Bell / CHSH Entanglement", "Break the classical 2.00 limit and reach the 2.828 quantum record with live angles.", "LIVE"),
                 ("Table 3: Teleportation & Eraser", "Teleport a qubit recipe with 100% fidelity and erase path info to restore waves.", "LIVE"),
                 ("Table 4: Quantum Walk & Maze", "Watch a blind ant race a magic quantum wave across a 1D line and 2D maze.", "LIVE"),
-                ("Table 5: CPU vs RTX 3060 Scaling", "Live NumPy speed benchmark and the exponential 2ⁿ memory wall like chessboard rice.", "LIVE"),
+                ("Table 5: Qubit Benchmark", "Live NumPy speed benchmark and the exponential 2ⁿ memory wall like chessboard rice.", "LIVE"),
             ]
             btn_txt = "Open Table"
         else:
@@ -418,7 +418,7 @@ class LabHubPage(QWidget):
                 ("Masa 2: Bell / CHSH Dolanıklık Deneyi", "Sihirli ikiz zarlarla klasik 2.00 sınırının aşılıp 2.828 kuantum rekoruna çıkışını ölçme.", "AKTİF"),
                 ("Masa 3: Kuantum Işınlama & Silici", "Gizli kurabiye tarifini %100 doğrulukla ışınlama ve silgiyle dalga desenlerini geri getirme.", "AKTİF"),
                 ("Masa 4: Kuantum Yürüyüşü & Labirent", "Gözleri bağlı karınca ile tüm koridorlara birden akan sihirli su dalgasının canlı yarışı.", "AKTİF"),
-                ("Masa 5: CPU vs RTX 3060 Ölçek Testi", "Satranç tahtasındaki buğday katlama gibi büyüyen 2ⁿ bellek duvarı ve canlı hız testi.", "AKTİF"),
+                ("Masa 5: Kübit Benchmark", "Satranç tahtasındaki buğday katlama gibi büyüyen 2ⁿ bellek duvarı ve canlı hız testi.", "AKTİF"),
             ]
             btn_txt = "Masayı Aç"
         for card, (t, d, b) in zip(self._cards, data):
@@ -479,7 +479,7 @@ class QuantumLabWindow(QMainWindow):
             "2. Bell / CHSH Dolanıklık",
             "3. Işınlama & Silici",
             "4. Kuantum Yürüyüşü",
-            "5. CPU vs RTX 3060 Ölçek",
+            "5. Kübit Benchmark",
             "Kuantum Sözlüğü",
         ]
         for text in menu_items:
@@ -567,7 +567,7 @@ class QuantumLabWindow(QMainWindow):
             "Masa 2: Bell / CHSH Dolanıklık Deneyi  |  Klasik (2.00) vs Kuantum (2.828)",
             "Masa 3: Kuantum Işınlama & Gecikmeli Seçim Silicisi  |  3-Kübit Yoğunluk Matrisi",
             "Masa 4: Kuantum Yürüyüşü & 2D Labirent Dalga Çözülüşü",
-            "Masa 5: CPU vs RTX 3060 Kübit Ölçek Testi  |  Canlı NumPy Benchmark",
+            "Masa 5: Kübit Benchmark  |  Canlı NumPy Ölçek Testi",
             "Kuantum Sözlüğü  |  İlkokul Seviyesinde Örnekli 39 Kavram",
         ]
         self.statusBar().showMessage("")
@@ -598,7 +598,7 @@ class QuantumLabWindow(QMainWindow):
                 "2. Bell / CHSH Entanglement",
                 "3. Teleportation & Eraser",
                 "4. Quantum Walk & Maze",
-                "5. CPU vs RTX 3060 Scale",
+                "5. Qubit Benchmark",
                 "Quantum Glossary",
             ]
             self._status_messages = [
@@ -607,7 +607,7 @@ class QuantumLabWindow(QMainWindow):
                 "Table 2: Bell / CHSH Entanglement  |  Classical (2.00) vs Quantum (2.828)",
                 "Table 3: Quantum Teleportation & Delayed-Choice Eraser  |  3-Qubit Density Matrix",
                 "Table 4: Quantum Walk & 2D Maze Wave Propagation",
-                "Table 5: CPU vs RTX 3060 Qubit Scaling  |  Live NumPy Benchmark",
+                "Table 5: Qubit Benchmark  |  Live NumPy Scaling Test",
                 "Quantum Glossary  |  39 Kid-Friendly Concepts with Everyday Examples",
             ]
         else:
@@ -625,7 +625,7 @@ class QuantumLabWindow(QMainWindow):
                 "2. Bell / CHSH Dolanıklık",
                 "3. Işınlama & Silici",
                 "4. Kuantum Yürüyüşü",
-                "5. CPU vs RTX 3060 Ölçek",
+                "5. Kübit Benchmark",
                 "Kuantum Sözlüğü",
             ]
             self._status_messages = [
@@ -634,7 +634,7 @@ class QuantumLabWindow(QMainWindow):
                 "Masa 2: Bell / CHSH Dolanıklık Deneyi  |  Klasik (2.00) vs Kuantum (2.828)",
                 "Masa 3: Kuantum Işınlama & Gecikmeli Seçim Silicisi  |  3-Kübit Yoğunluk Matrisi",
                 "Masa 4: Kuantum Yürüyüşü & 2D Labirent Dalga Çözülüşü",
-                "Masa 5: CPU vs RTX 3060 Kübit Ölçek Testi  |  Canlı NumPy Benchmark",
+                "Masa 5: Kübit Benchmark  |  Canlı NumPy Ölçek Testi",
                 "Kuantum Sözlüğü  |  İlkokul Seviyesinde Örnekli 39 Kavram",
             ]
 
