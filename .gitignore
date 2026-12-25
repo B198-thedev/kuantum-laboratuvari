@@ -1,0 +1,17 @@
+# Python & virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Build artifacts & large standalone executables (upload .exe to GitHub Releases!)
+build/
+dist/
+*.exe
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
