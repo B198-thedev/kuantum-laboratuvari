@@ -67,14 +67,14 @@ Quantum Lab is an open-source, offline desktop simulator built with Python (`PyS
 ## Getting Started
 
 ### Option 1 — Windows Standalone Executable (No Python Required)
-1. Download `KuantumLaboratuvari.exe` from [**Releases**](https://github.com/B198-thedev/kuantum-laboratuvari/releases).
+1. Download `KuantumLaboratuvari.exe` from [**Releases**](https://github.com/B198-thedev/quantum-lab/releases).
 2. Double-click to launch.
    > **Windows SmartScreen Note:** Because the `.exe` is unsigned, Windows may show an *"Unknown publisher"* prompt on first launch. Click **`More info → Run anyway`**.
 
 ### Option 2 — Run from Source (Python 3.10+)
 ```bash
-git clone https://github.com/B198-thedev/kuantum-laboratuvari.git
-cd kuantum-laboratuvari
+git clone https://github.com/B198-thedev/quantum-lab.git
+cd quantum-lab
 python -m venv .venv
 .venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
