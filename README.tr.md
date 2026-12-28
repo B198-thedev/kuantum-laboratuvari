@@ -50,13 +50,13 @@ Kuantum Laboratuvarı; `NumPy` statevector ve yoğunluk matrisi motoru üzerine 
 ## Kurulum ve Çalıştırma
 
 ### Windows Tek Tık (Python Kurmadan)
-1. [**Releases**](https://github.com/B198-thedev/kuantum-laboratuvari/releases) sayfasından `KuantumLaboratuvari.exe` dosyasını indirin ve çift tıklayın.
+1. [**Releases**](https://github.com/B198-thedev/quantum-lab/releases) sayfasından `KuantumLaboratuvari.exe` dosyasını indirin ve çift tıklayın.
    > **SmartScreen Notu:** İmzasız `.exe` olduğu için ilk açılışta *"Bilinmeyen yayıncı"* uyarısı çıkabilir; **`Ek bilgi → Yine de çalıştır`** diyebilirsiniz.
 
 ### Kaynak Koddan Çalıştırma (Python 3.10+)
 ```bash
-git clone https://github.com/B198-thedev/kuantum-laboratuvari.git
-cd kuantum-laboratuvari
+git clone https://github.com/B198-thedev/quantum-lab.git
+cd quantum-lab
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
